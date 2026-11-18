@@ -58,11 +58,11 @@
             </div>
 
             <div class="campo-formulario">
-                <label for="{{ formulario.estado.id_for_label }}">
-                    Estado
+                <label for="{{ formulario.total_pedido.id_for_label }}">
+                    Total del pedido (Gs.)
                 </label>
-                {{ formulario.estado }}
-                {{ formulario.estado.errors }}
+                {{ formulario.total_pedido }}
+                {{ formulario.total_pedido.errors }}
             </div>
 
             <hr>
@@ -81,8 +81,8 @@
 
                     {% for repuesto in repuestos_disponibles %}
                         <option value="{{ repuesto.id }}">
-                            {{ repuesto.nombre }} - Gs.
-                            {{ repuesto.costo }}
+                            {{ repuesto.nombre }}
+                            (Stock: {{ repuesto.stock }})
                         </option>
                     {% endfor %}
                 </select>
@@ -119,9 +119,7 @@
                     <thead>
                         <tr>
                             <th>Repuesto</th>
-                            <th>Precio unitario</th>
                             <th>Cantidad</th>
-                            <th>Subtotal</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -129,7 +127,7 @@
                     <tbody id="tablaCarrito">
 
                         <tr>
-                            <td colspan="5" class="vacio">
+                            <td colspan="3" class="vacio">
                                 No hay repuestos agregados.
                             </td>
                         </tr>
@@ -138,13 +136,6 @@
 
                 </table>
 
-            </div>
-
-            <!-- Total -->
-
-            <div class="resumen-pedido">
-                <h3>Total del pedido</h3>
-                <h2 id="totalPedido">Gs. 0</h2>
             </div>
 
             <div class="acciones-formulario">
@@ -188,12 +179,6 @@
 
     let carrito = [];
 
-    const formatoGuaranies = new Intl.NumberFormat('es-PY');
-
-    function formatearPrecio(valor) {
-        return 'Gs. ' + formatoGuaranies.format(valor);
-    }
-
     function cargarCarritoInicial() {
 
         carritoInicial.forEach(item => {
@@ -217,7 +202,6 @@
             carrito.push({
                 id: repuesto.id,
                 nombre: repuesto.nombre,
-                costo: Number(repuesto.costo),
                 cantidad: cantidad
             });
 
@@ -255,24 +239,20 @@
         );
 
         if (existente) {
-
             existente.cantidad += cantidad;
-
         } else {
-
             carrito.push({
                 id: repuesto.id,
                 nombre: repuesto.nombre,
-                costo: Number(repuesto.costo),
                 cantidad: cantidad
             });
-
         }
 
         selector.value = '';
         cantidadInput.value = 1;
 
         actualizarCarrito();
+
     }
 
 
@@ -294,6 +274,7 @@
         }
 
         actualizarCarrito();
+
     }
 
 
@@ -304,6 +285,7 @@
         );
 
         actualizarCarrito();
+
     }
 
 
@@ -328,14 +310,12 @@
 
         tabla.innerHTML = '';
 
-        let total = 0;
-
         if (carrito.length === 0) {
 
             const fila = document.createElement('tr');
             const celda = document.createElement('td');
 
-            celda.colSpan = 5;
+            celda.colSpan = 3;
             celda.className = 'vacio';
             celda.textContent = 'No hay repuestos agregados.';
 
@@ -346,17 +326,10 @@
 
         carrito.forEach(item => {
 
-            const subtotal = item.costo * item.cantidad;
-
-            total += subtotal;
-
             const fila = document.createElement('tr');
 
             const nombre = document.createElement('td');
             nombre.textContent = item.nombre;
-
-            const precio = document.createElement('td');
-            precio.textContent = formatearPrecio(item.costo);
 
             const cantidad = document.createElement('td');
 
@@ -373,9 +346,6 @@
 
             cantidad.appendChild(input);
 
-            const celdaSubtotal = document.createElement('td');
-            celdaSubtotal.textContent = formatearPrecio(subtotal);
-
             const acciones = document.createElement('td');
 
             const boton = document.createElement('button');
@@ -390,17 +360,12 @@
             acciones.appendChild(boton);
 
             fila.appendChild(nombre);
-            fila.appendChild(precio);
             fila.appendChild(cantidad);
-            fila.appendChild(celdaSubtotal);
             fila.appendChild(acciones);
 
             tabla.appendChild(fila);
 
         });
-
-        document.getElementById('totalPedido').textContent =
-            formatearPrecio(total);
 
     }
 

@@ -1,13 +1,177 @@
+
 {% extends 'base.html' %}
 
-{% block titulo %}Inicio{% endblock %}
+{% block titulo %}Inicio | Calendario{% endblock %}
 
 {% block migas %}
-    <span>Home</span>
+    <span>Inicio / Calendario</span>
 {% endblock %}
 
 {% block contenido %}
-    <div class="contenido">
-        <h1>Hola mundo</h1>
+
+<div class="contenido calendario-inicio">
+
+    <!-- ENCABEZADO -->
+    <div class="encabezado-calendario">
+
+        <div>
+            <h1>Calendario</h1>
+            <p>Visualización de turnos</p>
+        </div>
+
+        <a href="{% url 'registrar_turno' %}" class="boton-nuevo-turno">
+            + Nuevo turno
+        </a>
+
     </div>
+
+
+    <!-- CALENDARIO -->
+    <div class="contenedor-calendario">
+
+        <!-- CABECERA DEL CALENDARIO -->
+        <div class="cabecera-calendario">
+
+            <div class="titulo-mes">
+                <h2>{{ mes_titulo }}</h2>
+
+                <span class="contador-turnos">
+                    {{ cantidad_turnos }} turno{{ cantidad_turnos|pluralize }}
+                </span>
+            </div>
+
+
+            <div class="controles-calendario">
+
+                <a href="?mes={{ mes_actual }}" class="boton-calendario">
+                    Hoy
+                </a>
+
+                <div class="navegacion-meses">
+
+                    <a href="?mes={{ mes_anterior }}"
+                       class="boton-flecha"
+                       title="Mes anterior">
+                        ‹
+                    </a>
+
+                    <a href="?mes={{ mes_siguiente }}"
+                       class="boton-flecha"
+                       title="Mes siguiente">
+                        ›
+                    </a>
+
+                </div>
+
+                <span class="etiqueta-mes">
+                    Mes
+                </span>
+
+            </div>
+
+        </div>
+
+
+        <!-- DÍAS DE LA SEMANA -->
+        <div class="encabezado-dias">
+
+            {% for dia in dias_semana %}
+                <div>{{ dia }}</div>
+            {% endfor %}
+
+        </div>
+
+
+        <!-- SEMANAS Y DÍAS -->
+        <div class="cuerpo-calendario">
+
+            {% for semana in semanas %}
+
+                <div class="fila-semana">
+
+                    {% for dia in semana %}
+
+                        <div class="celda-dia
+                            {% if not dia.es_mes_actual %}dia-otro-mes{% endif %}
+                            {% if dia.es_hoy %}dia-hoy{% endif %}">
+
+                            <div class="numero-dia">
+                                {{ dia.fecha.day }}
+
+                                {% if dia.es_hoy %}
+                                    <span class="etiqueta-hoy">HOY</span>
+                                {% endif %}
+                            </div>
+
+
+                            <!-- TURNOS DEL DÍA -->
+                            <div class="eventos-dia">
+
+                                {% for turno in dia.turnos %}
+
+                                    <a href="{% url 'editar_turno' turno.id_turno %}"
+                                       class="evento-turno
+                                       {% if turno.estado == 'Cancelado' %}evento-cancelado{% elif turno.estado == 'Realizado' %}evento-realizado{% endif %}">
+
+                                        <strong>
+                                            {{ turno.hora|time:"H:i" }}
+                                        </strong>
+
+                                        <span>
+                                            {{ turno.nombre_cliente }}
+                                        </span>
+
+                                    </a>
+
+                                {% empty %}
+
+                                    {# No hay turnos para este día #}
+
+                                {% endfor %}
+
+                            </div>
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- REFERENCIAS -->
+        <div class="pie-calendario">
+
+            <div class="referencias-calendario">
+
+                <span>
+                    <i class="punto-referencia punto-agendado"></i>
+                    Turno agendado
+                </span>
+
+                <span>
+                    <i class="punto-referencia punto-cancelado"></i>
+                    Turno cancelado
+                </span>
+
+                <span>
+                    <i class="punto-referencia punto-realizado"></i>
+                    Turno realizado
+                </span>
+
+            </div>
+
+            <span class="texto-pie-calendario">
+                Vista mensual
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
 {% endblock %}

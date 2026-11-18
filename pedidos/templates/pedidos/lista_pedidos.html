@@ -37,7 +37,6 @@
         </div>
 
         <select name="estado" class="select-estado-reparacion">
-
             <option value="">Todos los estados</option>
 
             {% for valor, etiqueta in estados %}
@@ -46,7 +45,6 @@
                     {{ etiqueta }}
                 </option>
             {% endfor %}
-
         </select>
 
         <button type="submit" class="boton-filtrar-reparacion">
@@ -54,14 +52,12 @@
         </button>
 
         {% if busqueda or estado_seleccionado %}
-            <a href="{% url 'lista_pedidos' %}"
-               class="boton-limpiar-reparacion">
+            <a href="{% url 'lista_pedidos' %}" class="boton-limpiar-reparacion">
                 Limpiar
             </a>
         {% endif %}
 
     </form>
-
 
     <!-- Tabla de pedidos -->
 
@@ -75,7 +71,9 @@
                     <th>Proveedor</th>
                     <th>Fecha del pedido</th>
                     <th>Repuestos solicitados</th>
+                    <th>Total</th>
                     <th>Estado</th>
+                    <th>Fecha de recepción</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
@@ -94,31 +92,86 @@
 
                         <td>
                             {% for detalle in pedido.detalles.all %}
-
                                 <div>
                                     {{ detalle.repuesto.nombre_pieza }}
                                     ({{ detalle.cantidad }} unidades)
                                 </div>
-
                             {% empty %}
                                 -
                             {% endfor %}
                         </td>
 
-                        <td>{{ pedido.estado }}</td>
+                        <td>
+                            {{ pedido.total_pedido }} G.
+                        </td>
 
                         <td>
+                            {{ pedido.estado }}
+                        </td>
 
-                            <a href="{% url 'editar_pedido' pedido.id_pedido %}"
-                               class="boton">
-                                Editar
-                            </a>
+                        <td>
+                            {% if pedido.fecha_recibido %}
+                                {{ pedido.fecha_recibido|date:"d/m/Y" }}
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
 
-                            <button type="button"
-                                    class="boton"
-                                    onclick="abrirModal({{ pedido.id_pedido }})">
-                                Eliminar
-                            </button>
+                        <td class="celda-acciones-pedido">
+
+                            <div class="acciones-pedido">
+
+                                <a href="{% url 'editar_pedido' pedido.id_pedido %}"
+                                   class="boton-accion-pedido editar-pedido">
+                                    <span>Editar</span>
+                                </a>
+
+                                {% if pedido.estado == 'Pedido realizado' or pedido.estado == 'En camino' %}
+
+                                    <form method="POST"
+                                          action="{% url 'avanzar_estado_pedido' pedido.id_pedido %}"
+                                          class="form-accion-pedido">
+
+                                        {% csrf_token %}
+
+                                        <button type="submit"
+                                                class="boton-accion-pedido avanzar-pedido">
+                                            Avanzar estado
+                                        </button>
+
+                                    </form>
+
+                                {% endif %}
+
+                                <form method="POST"
+                                      action="{% url 'actualizar_estado_pedido' pedido.id_pedido %}"
+                                      class="formulario-estado-pedido">
+
+                                    {% csrf_token %}
+
+                                    <select name="estado">
+                                        {% for valor, etiqueta in estados %}
+                                            <option value="{{ valor }}"
+                                                {% if pedido.estado == valor %}selected{% endif %}>
+                                                {{ etiqueta }}
+                                            </option>
+                                        {% endfor %}
+                                    </select>
+
+                                    <button type="submit"
+                                            class="boton-accion-pedido cambiar-pedido">
+                                        Cambiar estado
+                                    </button>
+
+                                </form>
+
+                                <button type="button"
+                                        class="boton-accion-pedido eliminar-pedido"
+                                        onclick="abrirModal({{ pedido.id_pedido }})">
+                                    Eliminar
+                                </button>
+
+                            </div>
 
                         </td>
 
@@ -127,7 +180,7 @@
                 {% empty %}
 
                     <tr>
-                        <td colspan="6" class="vacio">
+                        <td colspan="8" class="vacio">
                             No hay pedidos registrados.
                         </td>
                     </tr>
@@ -139,7 +192,6 @@
         </table>
 
     </div>
-
 
     <!-- Paginación -->
 
@@ -168,7 +220,6 @@
     {% endif %}
 
 </div>
-
 
 <!-- Modal de eliminación -->
 
@@ -202,7 +253,6 @@
     </div>
 
 </div>
-
 
 <script>
 

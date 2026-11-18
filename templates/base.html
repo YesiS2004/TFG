@@ -2,65 +2,158 @@
 {% load static %}
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block titulo %}Sistema de gestión{% endblock %}</title>
-    <script>
-        if (localStorage.getItem('tema') === 'oscuro') {
-            document.documentElement.classList.add('modo-oscuro');
-        }
-    </script>
-    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
 
-    <!-- Cargar el tema guardado antes de mostrar la página -->
+    <title>{% block titulo %}Sistema de gestión{% endblock %}</title>
+
+    <!-- Cargar el tema guardado -->
     <script>
         if (localStorage.getItem('tema') === 'oscuro') {
             document.documentElement.classList.add('modo-oscuro');
         }
     </script>
+
+    <link rel="stylesheet" href="{% static 'css/estilos.css' %}">
 </head>
+
 <body>
 
-    <!-- Menú lateral -->
-    <nav class="sidebar">
-        <h2>Taller Mecánico</h2>
+    <!-- MENÚ LATERAL -->
+    <aside class="sidebar">
 
-        <a href="{% url 'home' %}">Home</a>
-        <a href="{% url 'lista_reparaciones' %}">Reparaciones</a>
-        <a href="{% url 'lista_clientes' %}">Clientes</a>
-        <a href="{% url 'lista_proveedores' %}">Proveedores</a>
-        <a href="{% url 'lista_vehiculos' %}">Vehículos</a>
-        <a href="{% url 'lista_turnos' %}">Turnos</a>
-        <a href="{% url 'lista_repuestos' %}">Repuestos</a>
-        <a href="{% url 'lista_servicios' %}">Servicios</a>
-        <a href="{% url 'lista_marcas' %}">Marcas</a>
-        <a href="{% url 'lista_modelos' %}">Modelos</a>
-        <a href= "{%url 'lista_pedidos' %}">Pedidos</a>
+        <!-- LOGO / NOMBRE -->
+        <div class="sidebar-logo">
+            <div class="sidebar-logo-icon">🔧</div>
 
-        <button
-            type="button"
-            class="boton-cerrar-sesion"
-            onclick="abrirModalCerrarSesion()">
-            ⏻ Cerrar sesión
-        </button>
-    </nav>
+            <div>
+                <h2>Sistema de Gestión</h2>
+                <span>GESTIÓN DE TALLER</span>
+            </div>
+        </div>
 
-    <!-- Área principal -->
-    <div class="area-principal">
+        <!-- MENÚ PRINCIPAL -->
+        <div class="sidebar-menu">
 
-        <!-- Barra de navegación / ubicación -->
-        <header class="barra-navegacion">
+            <!-- PRINCIPAL -->
+            <details class="menu-grupo" open>
+                <summary>
+                    <span>PRINCIPAL</span>
+                    <span class="flecha-menu"></span>
+                </summary>
 
-            <nav class="migas-pan" aria-label="Ruta de navegación">
-                <a href="{% url 'home' %}">Sistema de gestión</a>
-                <span>/</span>
-                {% block migas %}
-                    <span>Home</span>
-                {% endblock %}
-            </nav>
+                <div class="menu-enlaces">
 
-            <!-- Botón para cambiar el tema -->
+                    <a href="{% url 'home' %}" class="enlace-menu">
+                        <span class="icono-menu">▦</span>
+                        <span>Inicio / Calendario</span>
+                    </a>
+
+                    <a href="{% url 'lista_clientes' %}" class="enlace-menu">
+                        <span class="icono-menu">♙</span>
+                        <span>Clientes</span>
+                    </a>
+
+                    <a href="{% url 'lista_vehiculos' %}" class="enlace-menu">
+                        <span class="icono-menu">▱</span>
+                        <span>Vehículos</span>
+                    </a>
+
+                    <a href="{% url 'lista_turnos' %}" class="enlace-menu">
+                        <span class="icono-menu">◷</span>
+                        <span>Turnos</span>
+                    </a>
+
+                </div>
+            </details>
+
+
+            <!-- OPERACIÓN -->
+            <details class="menu-grupo" open>
+                <summary>
+                    <span>OPERACIÓN</span>
+                    <span class="flecha-menu"></span>
+                </summary>
+
+                <div class="menu-enlaces">
+
+                    <a href="{% url 'lista_reparaciones' %}" class="enlace-menu">
+                        <span class="icono-menu">🔧</span>
+                        <span>Reparaciones</span>
+                    </a>
+
+                    <a href="{% url 'lista_servicios' %}" class="enlace-menu">
+                        <span class="icono-menu">☷</span>
+                        <span>Servicios</span>
+                    </a>
+
+                    <a href="{% url 'lista_presupuestos' %}" class="enlace-menu">
+                        <span class="icono-menu">▤</span>
+                        <span>Presupuestos</span>
+                    </a>
+
+                </div>
+            </details>
+
+
+            <!-- INVENTARIO -->
+            <details class="menu-grupo" open>
+                <summary>
+                    <span>INVENTARIO</span>
+                    <span class="flecha-menu"></span>
+                </summary>
+
+                <div class="menu-enlaces">
+
+                    <a href="{% url 'lista_repuestos' %}" class="enlace-menu">
+                        <span class="icono-menu">◇</span>
+                        <span>Repuestos</span>
+                    </a>
+
+                    <a href="{% url 'lista_proveedores' %}" class="enlace-menu">
+                        <span class="icono-menu">▣</span>
+                        <span>Proveedores</span>
+                    </a>
+
+                    <a href="{% url 'lista_pedidos' %}" class="enlace-menu">
+                        <span class="icono-menu">▤</span>
+                        <span>Pedidos</span>
+                    </a>
+
+                </div>
+            </details>
+
+
+            <!-- CONFIGURACIÓN -->
+            <details class="menu-grupo">
+                <summary>
+                    <span>CONFIGURACIÓN</span>
+                    <span class="flecha-menu"></span>
+                </summary>
+
+                <div class="menu-enlaces">
+
+                    <a href="{% url 'lista_marcas' %}" class="enlace-menu">
+                        <span class="icono-menu">⚙</span>
+                        <span>Marcas</span>
+                    </a>
+
+                    <a href="{% url 'lista_modelos' %}" class="enlace-menu">
+                        <span class="icono-menu">⚙</span>
+                        <span>Modelos</span>
+                    </a>
+
+                </div>
+            </details>
+
+        </div>
+
+
+        <!-- PARTE INFERIOR DEL SIDEBAR -->
+        <div class="sidebar-inferior">
+
             <button
                 type="button"
                 class="boton-tema"
@@ -70,16 +163,53 @@
                 ☾ Modo oscuro
             </button>
 
+            <div class="sidebar-separador"></div>
+
+            <button
+                type="button"
+                class="boton-cerrar-sesion"
+                onclick="abrirModalCerrarSesion()">
+                ⏻ Cerrar sesión
+            </button>
+
+        </div>
+
+    </aside>
+
+
+    <!-- ÁREA PRINCIPAL -->
+    <div class="area-principal">
+
+        <!-- BARRA SUPERIOR -->
+        <header class="barra-navegacion">
+
+            <nav class="migas-pan" aria-label="Ruta de navegación">
+
+                <a href="{% url 'home' %}">Sistema de Gestión</a>
+
+                <span>/</span>
+
+                {% block migas %}
+                    <span>Inicio</span>
+                {% endblock %}
+
+            </nav>
+
         </header>
 
+
+        <!-- CONTENIDO DE CADA PÁGINA -->
         <main class="contenido-principal">
 
-            <!-- Mensajes del sistema -->
             {% if messages %}
                 <div class="mensajes">
+
                     {% for message in messages %}
-                        <div class="mensaje-exito">{{ message }}</div>
+                        <div class="mensaje-exito">
+                            {{ message }}
+                        </div>
                     {% endfor %}
+
                 </div>
             {% endif %}
 
@@ -87,9 +217,11 @@
             {% endblock %}
 
         </main>
+
     </div>
 
-    <!-- Ventana de confirmación de cierre de sesión -->
+
+    <!-- MODAL DE CIERRE DE SESIÓN -->
     <div
         id="modalCerrarSesion"
         class="modal-cerrar-sesion"
@@ -106,8 +238,10 @@
             <p>¿Estás seguro de que quieres cerrar tu sesión?</p>
 
             <div class="acciones-modal-cerrar-sesion">
+
                 <form method="post" action="{% url 'logout' %}">
                     {% csrf_token %}
+
                     <button type="submit" class="boton-confirmar-salida">
                         Salir
                     </button>
@@ -119,41 +253,58 @@
                     onclick="cerrarModalCerrarSesion()">
                     Cancelar
                 </button>
+
             </div>
+
         </div>
+
     </div>
 
-    <!-- Scripts generales -->
+
+    <!-- SCRIPTS GENERALES -->
     <script>
-        // Abrir modal de cierre de sesión
+
+        // Modal de cierre de sesión
+
         function abrirModalCerrarSesion() {
             const modal = document.getElementById('modalCerrarSesion');
+
             modal.classList.add('activo');
             modal.setAttribute('aria-hidden', 'false');
         }
 
-        // Cerrar modal de cierre de sesión
+
         function cerrarModalCerrarSesion() {
             const modal = document.getElementById('modalCerrarSesion');
+
             modal.classList.remove('activo');
             modal.setAttribute('aria-hidden', 'true');
         }
 
+
         // Cerrar al pulsar fuera del cuadro
-        document.getElementById('modalCerrarSesion').addEventListener('click', function(event) {
-            if (event.target === this) {
-                cerrarModalCerrarSesion();
+
+        document.getElementById('modalCerrarSesion').addEventListener(
+            'click',
+            function(event) {
+                if (event.target === this) {
+                    cerrarModalCerrarSesion();
+                }
             }
-        });
+        );
+
 
         // Cerrar al pulsar Escape
+
         document.addEventListener('keydown', function(event) {
             if (event.key === 'Escape') {
                 cerrarModalCerrarSesion();
             }
         });
 
+
         // Cambiar entre modo claro y oscuro
+
         function cambiarTema() {
             const html = document.documentElement;
             const boton = document.getElementById('botonTema');
@@ -162,35 +313,52 @@
 
             const modoOscuro = html.classList.contains('modo-oscuro');
 
-            localStorage.setItem('tema', modoOscuro ? 'oscuro' : 'claro');
+            localStorage.setItem(
+                'tema',
+                modoOscuro ? 'oscuro' : 'claro'
+            );
 
             boton.textContent = modoOscuro ? '☀ Modo claro' : '☾ Modo oscuro';
+
             boton.setAttribute('aria-pressed', modoOscuro);
         }
 
+
         // Cargar el tema guardado
+
         function cargarTema() {
             const modoOscuro = localStorage.getItem('tema') === 'oscuro';
             const boton = document.getElementById('botonTema');
 
-            document.documentElement.classList.toggle('modo-oscuro', modoOscuro);
+            document.documentElement.classList.toggle(
+                'modo-oscuro',
+                modoOscuro
+            );
 
             boton.textContent = modoOscuro ? '☀ Modo claro' : '☾ Modo oscuro';
+
             boton.setAttribute('aria-pressed', modoOscuro);
         }
 
         cargarTema();
 
+
         // Ocultar mensajes automáticamente
+
         document.querySelectorAll('.mensaje-exito').forEach(function(mensaje) {
+
             setTimeout(function() {
+
                 mensaje.classList.add('ocultar');
 
                 setTimeout(function() {
                     mensaje.remove();
                 }, 500);
+
             }, 4000);
+
         });
+
     </script>
 
 </body>

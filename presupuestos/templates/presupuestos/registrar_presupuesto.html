@@ -1,0 +1,1049 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}
+    {% if presupuesto %}Editar presupuesto{% else %}Nuevo presupuesto{% endif %}
+{% endblock %}
+
+{% block migas %}
+<span>Inicio / Presupuestos / {% if presupuesto %}Editar{% else %}Registrar{% endif %}</span>
+{% endblock %}
+
+{% block contenido %}
+
+<div class="contenido">
+
+    <div class="encabezado">
+        <h2>
+            {% if presupuesto %}Editar presupuesto{% else %}Registrar presupuesto{% endif %}
+        </h2>
+
+        <div class="acciones-tabla">
+            <a href="{% url 'home' %}" class="boton">Inicio</a>
+            <a href="{% url 'lista_presupuestos' %}" class="boton">Volver</a>
+        </div>
+    </div>
+
+    <div class="formulario-contenedor formulario-reparacion">
+
+        <form method="POST" id="formPresupuesto">
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+                <div class="error-formulario">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
+
+            <h3 class="titulo-seccion-carrito">Datos del presupuesto</h3>
+
+            <div class="grupo-formulario">
+                <label for="id_reparacion">Reparación asociada (opcional)</label>
+
+                <select
+                    name="reparacion"
+                    id="id_reparacion"
+                    class="campo-formulario"
+                    onchange="cargarReparacion(this.value)"
+                >
+                    <option value="">Sin reparación asociada</option>
+
+                    {% for opcion in form.reparacion.field.queryset %}
+                        <option
+                            value="{{ opcion.pk }}"
+                            {% if form.reparacion.value|stringformat:"s" == opcion.pk|stringformat:"s" %}selected{% endif %}
+                        >
+                            Reparación {{ opcion.id_reparacion }} -
+                            {{ opcion.vehiculo.cliente }} -
+                            {{ opcion.vehiculo }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                {{ form.reparacion.errors }}
+            </div>
+
+<div id="datosIndependientes">
+
+    {{ form.cliente }}
+    {{ form.vehiculo }}
+
+    <h3 class="titulo-seccion-carrito">Cliente</h3>
+
+    <div class="grupo-formulario">
+        <label for="documentoCliente">Número de documento</label>
+
+        <div class="agregar-producto">
+            <input
+                type="text"
+                id="documentoCliente"
+                class="campo-formulario"
+                placeholder="Ingresar número de documento..."
+                autocomplete="off"
+            >
+
+            <button
+                type="button"
+                class="boton boton-agregar"
+                onclick="buscarClientePresupuesto()"
+            >
+                Buscar
+            </button>
+
+            <button
+                type="button"
+                class="boton"
+                onclick="abrirModalCliente()"
+            >
+                + Nuevo cliente
+            </button>
+        </div>
+
+        <p id="resultadoCliente" class="mensaje-busqueda"></p>
+        {{ form.cliente.errors }}
+    </div>
+
+    <h3 class="titulo-seccion-carrito">Vehículo</h3>
+
+    <div class="grupo-formulario">
+        <label for="matriculaVehiculo">Matrícula</label>
+
+        <div class="agregar-producto">
+            <input
+                type="text"
+                id="matriculaVehiculo"
+                class="campo-formulario"
+                placeholder="Ingresar matrícula..."
+                autocomplete="off"
+                disabled
+            >
+
+            <button
+                type="button"
+                id="botonBuscarVehiculo"
+                class="boton boton-agregar"
+                onclick="buscarVehiculoPresupuesto()"
+                disabled
+            >
+                Buscar
+            </button>
+
+            <button
+                type="button"
+                id="botonNuevoVehiculo"
+                class="boton"
+                onclick="abrirModalVehiculo()"
+                disabled
+            >
+                + Nuevo vehículo
+            </button>
+        </div>
+
+        <p id="resultadoVehiculo" class="mensaje-busqueda"></p>
+        {{ form.vehiculo.errors }}
+    </div>
+
+</div>
+
+            {% if form.reparacion.value and not servicios_disponibles and not repuestos_disponibles %}
+                <p class="vacio">
+                    Esta reparación todavía no tiene servicios ni repuestos asociados.
+                </p>
+            {% endif %}
+
+            <div class="seccion-carrito">
+
+                <h3 class="titulo-seccion-carrito">Servicios</h3>
+
+                <div class="agregar-producto">
+
+                    <select id="seleccionarServicio" class="campo-formulario">
+                        <option value="">Seleccionar servicio...</option>
+
+                        {% for servicio in servicios_disponibles %}
+                            <option value="{{ servicio.id }}">
+                                {{ servicio.nombre }} - G. {{ servicio.costo }}
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <button
+                        type="button"
+                        class="boton boton-agregar"
+                        onclick="agregarServicio()"
+                    >
+                        + Agregar
+                    </button>
+
+                </div>
+
+                <div class="tabla-contenedor">
+                    <table class="tabla tabla-carrito">
+                        <thead>
+                            <tr>
+                                <th>Servicio</th>
+                                <th>Precio</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="listaServicios">
+                            <tr>
+                                <td colspan="3" class="vacio">
+                                    No hay servicios agregados.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="seccion-carrito">
+
+                <h3 class="titulo-seccion-carrito">Repuestos</h3>
+
+                <div class="agregar-producto agregar-repuesto">
+
+                    <select id="seleccionarRepuesto" class="campo-formulario">
+                        <option value="">Seleccionar repuesto...</option>
+
+                        {% for repuesto in repuestos_disponibles %}
+                            <option value="{{ repuesto.id }}">
+                                {{ repuesto.nombre }} - G. {{ repuesto.costo }}
+                                (Disponibles: {{ repuesto.stock }})
+                            </option>
+                        {% endfor %}
+                    </select>
+
+                    <input
+                        type="number"
+                        id="cantidadRepuesto"
+                        class="campo-formulario"
+                        min="1"
+                        value="1"
+                        placeholder="Cantidad"
+                    >
+
+                    <button
+                        type="button"
+                        class="boton boton-agregar"
+                        onclick="agregarRepuesto()"
+                    >
+                        + Agregar
+                    </button>
+
+                </div>
+
+                <div class="tabla-contenedor">
+                    <table class="tabla tabla-carrito">
+                        <thead>
+                            <tr>
+                                <th>Repuesto</th>
+                                <th>Precio unitario</th>
+                                <th>Cantidad</th>
+                                <th>Subtotal</th>
+                                <th>Acción</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="listaRepuestos">
+                            <tr>
+                                <td colspan="5" class="vacio">
+                                    No hay repuestos agregados.
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <input type="hidden" name="servicios_data" id="id_servicios_data">
+            <input type="hidden" name="repuestos_data" id="id_repuestos_data">
+
+            <div class="seccion-carrito">
+
+                <h3 class="titulo-seccion-carrito">
+                    Mano de obra / costos adicionales y observaciones
+                </h3>
+
+                <div class="grupo-formulario">
+                    <label>Mano de obra / costos adicionales (G.)</label>
+                    {{ form.mano_obra }}
+                    {{ form.mano_obra.errors }}
+                </div>
+
+                <div class="grupo-formulario">
+                    <label>Observaciones</label>
+                    {{ form.observacion }}
+                    {{ form.observacion.errors }}
+                </div>
+
+            </div>
+
+            <div class="resumen-carrito">
+
+                <h3>Resumen del presupuesto</h3>
+
+                <div class="resumen-linea">
+                    <span>Subtotal de servicios:</span>
+                    <strong id="subtotalServicios">G. 0</strong>
+                </div>
+
+                <div class="resumen-linea">
+                    <span>Subtotal de repuestos:</span>
+                    <strong id="subtotalRepuestos">G. 0</strong>
+                </div>
+
+                <div class="resumen-linea">
+                    <span>Mano de obra / costos adicionales:</span>
+                    <strong id="totalManoObra">G. 0</strong>
+                </div>
+
+                <div class="resumen-total">
+                    <span>Total:</span>
+                    <strong id="totalPresupuesto">G. 0</strong>
+                </div>
+
+            </div>
+
+            <div class="acciones-formulario">
+
+                <a href="{% url 'lista_presupuestos' %}" class="boton">
+                    Cancelar
+                </a>
+
+                <button type="submit" class="boton guardar">
+                    {% if presupuesto %}Guardar cambios{% else %}Registrar presupuesto{% endif %}
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+<!-- VENTANA: NUEVO CLIENTE -->
+<div id="modalCliente" class="modal">
+    <div class="modal-contenido">
+        <h3>Registrar nuevo cliente</h3>
+
+        <form id="formNuevoCliente">
+            {% csrf_token %}
+
+            <div class="grupo-formulario">
+                <label>Nombre</label>
+                <input type="text" name="nombre" class="campo-formulario" required maxlength="100">
+                <small class="error-campo" data-error="nombre"></small>
+            </div>
+
+            <div class="grupo-formulario">
+                <label>Apellido</label>
+                <input type="text" name="apellido" class="campo-formulario" required maxlength="100">
+                <small class="error-campo" data-error="apellido"></small>
+            </div>
+
+            <div class="grupo-formulario">
+                <label>Número de documento</label>
+                <input type="text" name="documento" class="campo-formulario" required maxlength="20">
+                <small class="error-campo" data-error="documento"></small>
+            </div>
+
+            <div class="grupo-formulario">
+                <label>Número de teléfono</label>
+                <input type="text" name="telefono" class="campo-formulario" required maxlength="20">
+                <small class="error-campo" data-error="telefono"></small>
+            </div>
+
+            <div class="grupo-formulario">
+                <label>Correo electrónico</label>
+                <input type="email" name="email" class="campo-formulario" maxlength="254">
+                <small class="error-campo" data-error="email"></small>
+            </div>
+
+            <div class="acciones-formulario">
+                <button type="button" class="boton" onclick="cerrarModal('modalCliente')">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="boton guardar">
+                    Guardar cliente
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- VENTANA: NUEVO VEHÍCULO -->
+<div id="modalVehiculo" class="modal">
+    <div class="modal-contenido">
+        <h3>Registrar nuevo vehículo</h3>
+
+        <form id="formNuevoVehiculo">
+            {% csrf_token %}
+
+            <input type="hidden" name="cliente" id="clienteVehiculo">
+
+            <div class="grupo-formulario">
+                <label>Modelo</label>
+                <select name="modelo" class="campo-formulario" required>
+                    <option value="">Seleccionar modelo...</option>
+                    {% for modelo in modelos_disponibles %}
+                        <option value="{{ modelo.pk }}">{{ modelo }}</option>
+                    {% endfor %}
+                </select>
+                <small class="error-campo" data-error="modelo"></small>
+            </div>
+
+            <div class="grupo-formulario">
+                <label>Año</label>
+                <input type="number" name="anio" class="campo-formulario"
+                       min="1900" max="2100" placeholder="Ej. 2020" required>
+                <small class="error-campo" data-error="anio"></small>
+            </div>
+
+            <div class="grupo-formulario">
+                <label>Matrícula</label>
+                <input type="text" name="matricula" class="campo-formulario"
+                       placeholder="Ingrese la matrícula" required
+                       style="text-transform: uppercase;">
+                <small class="error-campo" data-error="matricula"></small>
+            </div>
+
+            <div class="grupo-formulario">
+                <label>Número de chasis</label>
+                <input type="text" name="chasis" class="campo-formulario"
+                       placeholder="Ingrese el número de chasis" required
+                       style="text-transform: uppercase;">
+                <small class="error-campo" data-error="chasis"></small>
+            </div>
+
+            <div class="grupo-formulario">
+                <label>Color</label>
+                <select name="color" class="campo-formulario" required>
+                    <option value="">Seleccionar color...</option>
+                    {% for color in colores_disponibles %}
+                        <option value="{{ color.pk }}">{{ color }}</option>
+                    {% endfor %}
+                </select>
+                <small class="error-campo" data-error="color"></small>
+            </div>
+
+            <div class="acciones-formulario">
+                <button type="button" class="boton" onclick="cerrarModal('modalVehiculo')">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="boton guardar">
+                    Guardar vehículo
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+
+{{ servicios_disponibles|json_script:"datos-servicios" }}
+{{ repuestos_disponibles|json_script:"datos-repuestos" }}
+{{ carrito_inicial_servicios|json_script:"servicios-iniciales" }}
+{{ carrito_inicial_repuestos|json_script:"repuestos-iniciales" }}
+
+<script>
+
+    const serviciosDisponibles = JSON.parse(
+        document.getElementById('datos-servicios').textContent
+    );
+
+    const repuestosDisponibles = JSON.parse(
+        document.getElementById('datos-repuestos').textContent
+    );
+
+    const serviciosIniciales = JSON.parse(
+        document.getElementById('servicios-iniciales').textContent
+    );
+
+    const repuestosIniciales = JSON.parse(
+        document.getElementById('repuestos-iniciales').textContent
+    );
+
+    let carritoServicios = [];
+    let carritoRepuestos = [];
+    let clienteSeleccionado = null;
+    let vehiculoSeleccionado = null;
+
+    function csrfToken() {
+        return document.querySelector(
+            '#formPresupuesto [name=csrfmiddlewaretoken]'
+        ).value;
+    }
+
+    function abrirModalCliente() {
+        document.getElementById('modalCliente').style.display = 'flex';
+    }
+
+    function abrirModalVehiculo() {
+        if (!clienteSeleccionado) {
+            alert('Primero debes seleccionar un cliente.');
+            return;
+        }
+
+        document.getElementById('clienteVehiculo').value =
+            clienteSeleccionado.id;
+
+        document.getElementById('modalVehiculo').style.display = 'flex';
+    }
+
+    function cerrarModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    function mostrarResultado(elemento, mensaje, correcto = false) {
+        elemento.textContent = mensaje;
+        elemento.style.color = correcto ? 'green' : 'red';
+    }
+
+    function seleccionarCliente(cliente) {
+        clienteSeleccionado = cliente;
+        vehiculoSeleccionado = null;
+
+        document.getElementById('id_cliente').value = cliente.id;
+        document.getElementById('documentoCliente').value = cliente.documento;
+
+        mostrarResultado(
+            document.getElementById('resultadoCliente'),
+            'Cliente seleccionado: ' + cliente.nombre,
+            true
+        );
+
+        document.getElementById('matriculaVehiculo').disabled = false;
+        document.getElementById('botonBuscarVehiculo').disabled = false;
+        document.getElementById('botonNuevoVehiculo').disabled = false;
+
+        document.getElementById('matriculaVehiculo').value = '';
+        document.getElementById('id_vehiculo').value = '';
+
+        mostrarResultado(
+            document.getElementById('resultadoVehiculo'),
+            'Ahora busca o registra el vehículo.'
+        );
+    }
+
+    function seleccionarVehiculo(vehiculo) {
+        vehiculoSeleccionado = vehiculo;
+
+        document.getElementById('id_vehiculo').value = vehiculo.id;
+        document.getElementById('matriculaVehiculo').value =
+            vehiculo.matricula;
+
+        mostrarResultado(
+            document.getElementById('resultadoVehiculo'),
+            'Vehículo seleccionado: ' + vehiculo.matricula + ' - ' + vehiculo.modelo,
+            true
+        );
+    }
+
+    async function buscarClientePresupuesto() {
+        const documento = document.getElementById('documentoCliente').value.trim();
+
+        if (!documento) {
+            alert('Ingresa el número de documento.');
+            return;
+        }
+
+        try {
+            const respuesta = await fetch(
+                `{% url 'buscar_cliente_presupuesto' %}?documento=${encodeURIComponent(documento)}`
+            );
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok) {
+                clienteSeleccionado = null;
+                vehiculoSeleccionado = null;
+
+                document.getElementById('id_cliente').value = '';
+                document.getElementById('id_vehiculo').value = '';
+                document.getElementById('matriculaVehiculo').value = '';
+
+                document.getElementById('matriculaVehiculo').disabled = true;
+                document.getElementById('botonBuscarVehiculo').disabled = true;
+                document.getElementById('botonNuevoVehiculo').disabled = true;
+
+                mostrarResultado(
+                    document.getElementById('resultadoCliente'),
+                    datos.mensaje
+                );
+                return;
+            }
+
+            seleccionarCliente(datos);
+
+        } catch (error) {
+            alert('No se pudo realizar la búsqueda del cliente.');
+        }
+    }
+
+    async function buscarVehiculoPresupuesto() {
+        if (!clienteSeleccionado) {
+            alert('Primero selecciona un cliente.');
+            return;
+        }
+
+        const matricula = document.getElementById('matriculaVehiculo').value.trim();
+
+        if (!matricula) {
+            alert('Ingresa la matrícula del vehículo.');
+            return;
+        }
+
+        try {
+            const parametros = new URLSearchParams({
+                matricula: matricula,
+                cliente_id: clienteSeleccionado.id
+            });
+
+            const respuesta = await fetch(
+                `{% url 'buscar_vehiculo_presupuesto' %}?${parametros}`
+            );
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok) {
+                vehiculoSeleccionado = null;
+                document.getElementById('id_vehiculo').value = '';
+
+                mostrarResultado(
+                    document.getElementById('resultadoVehiculo'),
+                    datos.mensaje
+                );
+                return;
+            }
+
+            seleccionarVehiculo(datos);
+
+        } catch (error) {
+            alert('No se pudo realizar la búsqueda del vehículo.');
+        }
+    }
+
+    function mostrarErrores(formulario, errores) {
+        formulario.querySelectorAll('.error-campo').forEach(elemento => {
+            elemento.textContent = '';
+        });
+
+        Object.entries(errores).forEach(([campo, mensajes]) => {
+            const elemento = formulario.querySelector(
+                `[data-error="${campo}"]`
+            );
+
+            if (elemento) {
+                elemento.textContent = mensajes.join(' ');
+                elemento.style.color = 'red';
+            }
+        });
+    }
+
+    document.getElementById('formNuevoCliente').addEventListener(
+        'submit',
+        async function(event) {
+            event.preventDefault();
+
+            const formulario = this;
+            const datos = new FormData(formulario);
+
+            try {
+                const respuesta = await fetch(
+                    "{% url 'crear_cliente_rapido_presupuesto' %}",
+                    {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken()
+                        },
+                        body: datos
+                    }
+                );
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    mostrarErrores(formulario, resultado.errores);
+                    return;
+                }
+
+                seleccionarCliente(resultado);
+
+                formulario.reset();
+                cerrarModal('modalCliente');
+
+                mostrarResultado(
+                    document.getElementById('resultadoCliente'),
+                    'Cliente registrado y seleccionado: ' + resultado.nombre,
+                    true
+                );
+
+            } catch (error) {
+                alert('No se pudo registrar el cliente.');
+            }
+        }
+    );
+
+    document.getElementById('formNuevoVehiculo').addEventListener(
+        'submit',
+        async function(event) {
+            event.preventDefault();
+
+            const formulario = this;
+
+            if (!clienteSeleccionado) {
+                alert('Primero debes seleccionar un cliente.');
+                return;
+            }
+
+            document.getElementById('clienteVehiculo').value =
+                clienteSeleccionado.id;
+
+            const datos = new FormData(formulario);
+
+            try {
+                const respuesta = await fetch(
+                    "{% url 'crear_vehiculo_rapido_presupuesto' %}",
+                    {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken()
+                        },
+                        body: datos
+                    }
+                );
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok) {
+                    mostrarErrores(formulario, resultado.errores);
+                    return;
+                }
+
+                seleccionarVehiculo(resultado);
+
+                formulario.reset();
+                cerrarModal('modalVehiculo');
+
+            } catch (error) {
+                alert('No se pudo registrar el vehículo.');
+            }
+        }
+    );
+    const formatoMoneda = valor =>
+        'G. ' + Number(valor).toLocaleString('es-PY');
+
+    function escaparHTML(texto) {
+        return String(texto).replace(/[&<>"']/g, caracter => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#039;'
+        })[caracter]);
+    }
+
+    function cargarReparacion(id) {
+        const url = new URL(window.location.href);
+
+        if (id) {
+            url.searchParams.set('reparacion', id);
+        } else {
+            url.searchParams.delete('reparacion');
+        }
+
+        window.location.href = url.toString();
+    }
+
+    // Mostrar u ocultar los datos independientes.
+    function actualizarModoPresupuesto() {
+        const reparacion = document.getElementById('id_reparacion').value;
+        const seccion = document.getElementById('datosIndependientes');
+
+        seccion.style.display = reparacion ? 'none' : 'block';
+    }
+
+
+    // Cargar elementos iniciales del carrito.
+    serviciosIniciales.forEach(item => {
+        const id = typeof item === 'object' ? item.id : item;
+        const servicio = serviciosDisponibles.find(s => s.id == id);
+
+        if (servicio) {
+            carritoServicios.push({...servicio});
+        }
+    });
+
+    repuestosIniciales.forEach(item => {
+        const repuesto = repuestosDisponibles.find(r => r.id == item.id);
+
+        if (repuesto) {
+            carritoRepuestos.push({
+                ...repuesto,
+                cantidad: Number(item.cantidad) || 1
+            });
+        }
+    });
+
+    function agregarServicio() {
+        const id = document.getElementById('seleccionarServicio').value;
+
+        if (!id) {
+            alert('Seleccioná un servicio.');
+            return;
+        }
+
+        if (carritoServicios.some(s => s.id == id)) {
+            alert('Este servicio ya está agregado.');
+            return;
+        }
+
+        const servicio = serviciosDisponibles.find(s => s.id == id);
+
+        if (!servicio) return;
+
+        carritoServicios.push({...servicio});
+
+        document.getElementById('seleccionarServicio').value = '';
+
+        actualizarCarrito();
+    }
+
+    function agregarRepuesto() {
+        const id = document.getElementById('seleccionarRepuesto').value;
+
+        const cantidad = Number(
+            document.getElementById('cantidadRepuesto').value
+        );
+
+        if (!id) {
+            alert('Seleccioná un repuesto.');
+            return;
+        }
+
+        if (!Number.isInteger(cantidad) || cantidad < 1) {
+            alert('Ingresá una cantidad válida.');
+            return;
+        }
+
+        const repuesto = repuestosDisponibles.find(r => r.id == id);
+
+        if (!repuesto) return;
+
+        const existente = carritoRepuestos.find(r => r.id == id);
+        const cantidadActual = existente ? existente.cantidad : 0;
+
+        if (cantidadActual + cantidad > repuesto.stock) {
+            alert(
+                'La cantidad supera las unidades disponibles. Disponible: '
+                + repuesto.stock
+            );
+            return;
+        }
+
+        if (existente) {
+            existente.cantidad += cantidad;
+        } else {
+            carritoRepuestos.push({
+                ...repuesto,
+                cantidad: cantidad
+            });
+        }
+
+        document.getElementById('seleccionarRepuesto').value = '';
+        document.getElementById('cantidadRepuesto').value = 1;
+
+        actualizarCarrito();
+    }
+
+    function quitarServicio(id) {
+        carritoServicios = carritoServicios.filter(s => s.id != id);
+        actualizarCarrito();
+    }
+
+    function quitarRepuesto(id) {
+        carritoRepuestos = carritoRepuestos.filter(r => r.id != id);
+        actualizarCarrito();
+    }
+
+    function cambiarCantidad(id, cantidad) {
+        const repuesto = carritoRepuestos.find(r => r.id == id);
+        const disponible = repuestosDisponibles.find(r => r.id == id);
+
+        if (!repuesto || !disponible) return;
+
+        cantidad = Number(cantidad);
+
+        if (
+            !Number.isInteger(cantidad) ||
+            cantidad < 1 ||
+            cantidad > disponible.stock
+        ) {
+            alert(
+                'Cantidad no válida. Disponible: ' + disponible.stock
+            );
+
+            actualizarCarrito();
+            return;
+        }
+
+        repuesto.cantidad = cantidad;
+        actualizarCarrito();
+    }
+
+    function actualizarCarrito() {
+        const listaServicios = document.getElementById('listaServicios');
+        const listaRepuestos = document.getElementById('listaRepuestos');
+
+        let subtotalServicios = 0;
+        let subtotalRepuestos = 0;
+
+        if (carritoServicios.length) {
+            listaServicios.innerHTML = carritoServicios.map(servicio => {
+                subtotalServicios += Number(servicio.costo);
+
+                return `
+                    <tr>
+                        <td>${escaparHTML(servicio.nombre)}</td>
+                        <td>${formatoMoneda(servicio.costo)}</td>
+                        <td>
+                            <button type="button"
+                                class="boton-quitar"
+                                onclick="quitarServicio(${servicio.id})">
+                                Quitar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        } else {
+            listaServicios.innerHTML = `
+                <tr>
+                    <td colspan="3" class="vacio">
+                        No hay servicios agregados.
+                    </td>
+                </tr>
+            `;
+        }
+
+        if (carritoRepuestos.length) {
+            listaRepuestos.innerHTML = carritoRepuestos.map(repuesto => {
+                const subtotal = Number(repuesto.costo) * repuesto.cantidad;
+                subtotalRepuestos += subtotal;
+
+                return `
+                    <tr>
+                        <td>${escaparHTML(repuesto.nombre)}</td>
+                        <td>${formatoMoneda(repuesto.costo)}</td>
+                        <td>
+                            <input type="number"
+                                class="cantidad-carrito"
+                                min="1"
+                                max="${repuesto.stock}"
+                                value="${repuesto.cantidad}"
+                                onchange="cambiarCantidad(${repuesto.id}, this.value)">
+                        </td>
+                        <td>${formatoMoneda(subtotal)}</td>
+                        <td>
+                            <button type="button"
+                                class="boton-quitar"
+                                onclick="quitarRepuesto(${repuesto.id})">
+                                Quitar
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        } else {
+            listaRepuestos.innerHTML = `
+                <tr>
+                    <td colspan="5" class="vacio">
+                        No hay repuestos agregados.
+                    </td>
+                </tr>
+            `;
+        }
+
+        const manoObra = Math.max(
+            0,
+            Number(document.getElementById('id_mano_obra').value) || 0
+        );
+
+        const total = subtotalServicios + subtotalRepuestos + manoObra;
+
+        document.getElementById('subtotalServicios').textContent =
+            formatoMoneda(subtotalServicios);
+
+        document.getElementById('subtotalRepuestos').textContent =
+            formatoMoneda(subtotalRepuestos);
+
+        document.getElementById('totalManoObra').textContent =
+            formatoMoneda(manoObra);
+
+        document.getElementById('totalPresupuesto').textContent =
+            formatoMoneda(total);
+
+        document.getElementById('id_servicios_data').value =
+            JSON.stringify(carritoServicios.map(s => s.id));
+
+        document.getElementById('id_repuestos_data').value =
+            JSON.stringify(carritoRepuestos.map(r => ({
+                id: r.id,
+                cantidad: r.cantidad
+            })));
+    }
+
+    document.getElementById('id_mano_obra').addEventListener(
+        'input',
+        actualizarCarrito
+    );
+
+    document.getElementById('formPresupuesto').addEventListener(
+        'submit',
+        actualizarCarrito
+    );
+
+        actualizarModoPresupuesto();
+
+    // Recuperar cliente y vehículo al editar un presupuesto independiente.
+    {% if presupuesto and presupuesto.cliente and presupuesto.vehiculo and not presupuesto.reparacion %}
+        seleccionarCliente({
+            id: {{ presupuesto.cliente_id }},
+            nombre: "{{ presupuesto.cliente|escapejs }}",
+            documento: "{{ presupuesto.cliente.documento|escapejs }}"
+        });
+
+        seleccionarVehiculo({
+            id: {{ presupuesto.vehiculo_id }},
+            matricula: "{{ presupuesto.vehiculo.matricula|escapejs }}",
+            modelo: "{{ presupuesto.vehiculo.modelo|escapejs }}"
+        });
+    {% endif %}
+
+    // Validar cliente y vehículo solamente si no hay reparación asociada.
+    document.getElementById('formPresupuesto').addEventListener(
+        'submit',
+        function(event) {
+            actualizarCarrito();
+
+            const reparacion = document.getElementById('id_reparacion').value;
+
+            if (!reparacion) {
+                if (!clienteSeleccionado || !vehiculoSeleccionado) {
+                    event.preventDefault();
+                    alert('Debes seleccionar un cliente y un vehículo.');
+                }
+            }
+        }
+    );
+
+    actualizarCarrito();
+
+</script>
+
+{% endblock %}

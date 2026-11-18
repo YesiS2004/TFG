@@ -34,24 +34,10 @@
             </button>
         </div>
 
-        <select name="estado" class="select-estado-reparacion">
-            <option value="">Todos los estados</option>
-
-            {% for valor, etiqueta in estados %}
-                <option value="{{ valor }}"
-                    {% if estado_seleccionado == valor %}selected{% endif %}>
-                    {{ etiqueta }}
-                </option>
-            {% endfor %}
-        </select>
-
-        <button type="submit" class="boton-filtrar-reparacion">
-            Filtrar
-        </button>
-
-        {% if busqueda or estado_seleccionado %}
-            <a href="{% url 'lista_turnos' %}"
-               class="boton-limpiar-reparacion">
+        {% if busqueda %}
+            <a
+                href="{% url 'lista_turnos' %}"
+                class="boton-limpiar-reparacion">
                 Limpiar
             </a>
         {% endif %}
@@ -67,10 +53,10 @@
                     <th>ID</th>
                     <th>Cliente</th>
                     <th>Vehículo</th>
+                    <th>Reparación</th>
                     <th>Fecha</th>
                     <th>Hora</th>
                     <th>Comentarios</th>
-                    <th>Estado</th>
                     <th>Acciones</th>
                 </tr>
             </thead>
@@ -92,8 +78,20 @@
                         </td>
 
                         <td>
-                            {{ turno.reparacion.vehiculo.matricula }}
-                            - {{ turno.reparacion.vehiculo.modelo }}
+                            {% if turno.vehiculo %}
+                                {{ turno.vehiculo.matricula }}
+                                - {{ turno.vehiculo.modelo }}
+                            {% else %}
+                                Sin vehículo asignado
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if turno.reparacion %}
+                                Reparación {{ turno.reparacion.id_reparacion }}
+                            {% else %}
+                                Sin reparación
+                            {% endif %}
                         </td>
 
                         <td>{{ turno.fecha|date:"d/m/Y" }}</td>
@@ -108,19 +106,39 @@
                             {% endif %}
                         </td>
 
-                        <td>{{ turno.estado }}</td>
-
                         <td>
-                            <a href="{% url 'editar_turno' turno.id_turno %}"
-                               class="boton">
-                                Editar
-                            </a>
+                            <div class="acciones-tabla">
 
-                            <button type="button"
-                                    class="boton"
+                                <a
+                                    href="{% url 'editar_turno' turno.id_turno %}"
+                                    class="boton editar">
+                                    Editar
+                                </a>
+
+                                {% if not turno.reparacion and turno.vehiculo %}
+                                    <form
+                                        method="POST"
+                                        action="{% url 'crear_reparacion_desde_turno' turno.id_turno %}"
+                                        onsubmit="return confirm('¿Deseás crear una reparación para este turno?');"
+                                    >
+                                        {% csrf_token %}
+
+                                        <button
+                                            type="submit"
+                                            class="boton">
+                                            Crear reparación
+                                        </button>
+                                    </form>
+                                {% endif %}
+
+                                <button
+                                    type="button"
+                                    class="boton eliminar"
                                     onclick="abrirModal({{ turno.id_turno }})">
-                                Eliminar
-                            </button>
+                                    Eliminar
+                                </button>
+
+                            </div>
                         </td>
                     </tr>
 
@@ -140,24 +158,26 @@
 
     </div>
 
-    <!-- Paginación -->
-
     {% if pagina.has_other_pages %}
 
         <div class="paginacion">
 
             {% if pagina.has_previous %}
-                <a href="?page={{ pagina.previous_page_number }}&q={{ busqueda|urlencode }}&estado={{ estado_seleccionado|urlencode }}">
+                <a
+                    href="?page={{ pagina.previous_page_number }}&q={{ busqueda|urlencode }}"
+                    class="pagina">
                     Anterior
                 </a>
             {% endif %}
 
-            <span>
+            <span class="pagina">
                 Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}
             </span>
 
             {% if pagina.has_next %}
-                <a href="?page={{ pagina.next_page_number }}&q={{ busqueda|urlencode }}&estado={{ estado_seleccionado|urlencode }}">
+                <a
+                    href="?page={{ pagina.next_page_number }}&q={{ busqueda|urlencode }}"
+                    class="pagina">
                     Siguiente
                 </a>
             {% endif %}
@@ -167,7 +187,6 @@
     {% endif %}
 
 </div>
-
 
 <!-- Modal de eliminación -->
 
@@ -184,12 +203,14 @@
 
             <div class="acciones-formulario">
 
-                <button type="button" class="boton"
-                        onclick="cerrarModal()">
+                <button
+                    type="button"
+                    class="boton"
+                    onclick="cerrarModal()">
                     Cancelar
                 </button>
 
-                <button type="submit" class="boton">
+                <button type="submit" class="boton eliminar">
                     Eliminar
                 </button>
 
@@ -199,7 +220,6 @@
     </div>
 
 </div>
-
 
 <script>
     function abrirModal(id) {
@@ -213,6 +233,14 @@
     function cerrarModal() {
         document.getElementById('modalEliminar').style.display = 'none';
     }
+
+    window.addEventListener('click', function(event) {
+        const modal = document.getElementById('modalEliminar');
+
+        if (event.target === modal) {
+            cerrarModal();
+        }
+    });
 </script>
 
 {% endblock %}

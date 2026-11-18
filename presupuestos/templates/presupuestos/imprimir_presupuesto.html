@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Presupuesto N.º {{ presupuesto.id_presupuesto }}</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            color: #222;
+            margin: 40px;
+        }
+
+        .contenedor {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #17365d;
+            padding-bottom: 15px;
+        }
+
+        h1 {
+            color: #17365d;
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            color: #17365d;
+            font-size: 18px;
+            margin-top: 25px;
+        }
+
+        .datos {
+            margin-top: 20px;
+            line-height: 1.8;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background: #eaf1f8;
+        }
+
+        .derecha {
+            text-align: right;
+        }
+
+        .total {
+            font-size: 20px;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 25px;
+            color: #17365d;
+        }
+
+        .observaciones {
+            margin-top: 25px;
+        }
+
+        .acciones {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .boton {
+            background: #17365d;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-size: 15px;
+        }
+
+        @media print {
+            body {
+                margin: 15mm;
+            }
+
+            .acciones {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="contenedor">
+
+    <div class="encabezado">
+        <div>
+            <h1>PRESUPUESTO</h1>
+            <p>Presupuesto N.º {{ presupuesto.id_presupuesto }}</p>
+        </div>
+
+        <div>
+            <strong>Fecha:</strong>
+            {{ presupuesto.fecha_creacion|date:"d/m/Y" }}
+        </div>
+    </div>
+
+    {% if presupuesto.reparacion_id %}
+        {% with cliente=presupuesto.reparacion.vehiculo.cliente vehiculo=presupuesto.reparacion.vehiculo %}
+
+            <h2>Datos del cliente</h2>
+
+            <div class="datos">
+                <strong>Nombre:</strong> {{ cliente }}<br>
+                <strong>Documento:</strong> {{ cliente.documento }}<br>
+                <strong>Teléfono:</strong> {{ cliente.telefono }}
+            </div>
+
+            <h2>Datos del vehículo</h2>
+
+            <div class="datos">
+                <strong>Vehículo:</strong> {{ vehiculo.modelo }}<br>
+                <strong>Matrícula (chapa):</strong> {{ vehiculo.matricula }}
+            </div>
+
+        {% endwith %}
+    {% else %}
+
+        <h2>Datos del cliente</h2>
+
+        <div class="datos">
+            <strong>Nombre:</strong> {{ presupuesto.cliente }}<br>
+            <strong>Documento:</strong> {{ presupuesto.cliente.documento }}<br>
+            <strong>Teléfono:</strong> {{ presupuesto.cliente.telefono }}
+        </div>
+
+        <h2>Datos del vehículo</h2>
+
+        <div class="datos">
+            <strong>Vehículo:</strong> {{ presupuesto.vehiculo.modelo }}<br>
+            <strong>Matrícula (chapa):</strong> {{ presupuesto.vehiculo.matricula }}
+        </div>
+
+    {% endif %}
+
+    <h2>Detalle del presupuesto</h2>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Descripción</th>
+                <th>Cantidad</th>
+                <th>Precio unitario</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            {% for detalle in presupuesto.detalles.all %}
+
+            <tr>
+                <td>
+                    {% if detalle.reparacion_servicio_id %}
+                        {{ detalle.reparacion_servicio.servicio.nombre }}
+
+                    {% elif detalle.reparacion_repuesto_id %}
+                        {{ detalle.reparacion_repuesto.repuesto.nombre_pieza }}
+
+                    {% elif detalle.servicio_id %}
+                        {{ detalle.servicio.nombre }}
+
+                    {% elif detalle.repuesto_id %}
+                        {{ detalle.repuesto.nombre_pieza }}
+
+                    {% else %}
+                        Elemento
+                    {% endif %}
+                </td>
+
+                <td>{{ detalle.cantidad }}</td>
+
+                <td>
+                    G. {{ detalle.precio_unitario }}
+                </td>
+
+                <td>
+                    G. {{ detalle.subtotal }}
+                </td>
+            </tr>
+
+            {% endfor %}
+
+            <tr>
+                <td colspan="3">
+                    <strong>Mano de obra / costos adicionales</strong>
+                </td>
+                <td>G. {{ presupuesto.mano_obra }}</td>
+            </tr>
+        </tbody>
+    </table>
+
+    <div class="total">
+        TOTAL: G. {{ presupuesto.total_formateado }}
+    </div>
+
+    {% if presupuesto.observacion %}
+        <div class="observaciones">
+            <h2>Observaciones</h2>
+            <p>{{ presupuesto.observacion|linebreaksbr }}</p>
+        </div>
+    {% endif %}
+
+    <div class="acciones">
+        <button class="boton" onclick="window.print()">
+            Imprimir presupuesto
+        </button>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,128 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}Presupuestos{% endblock %}
+
+{% block migas %}
+<span>Inicio / Presupuestos</span>
+{% endblock %}
+
+{% block contenido %}
+
+<div class="contenido">
+
+    <div class="encabezado">
+        <div>
+            <h1>Presupuestos</h1>
+            <p>Administrá los presupuestos de las reparaciones.</p>
+        </div>
+
+        <a href="{% url 'registrar_presupuesto' %}" class="boton">
+            + Nuevo presupuesto
+        </a>
+    </div>
+
+    <div class="tabla-contenedor">
+
+        {% if presupuestos %}
+
+        <table class="tabla">
+            <thead>
+                <tr>
+                    <th>N.º</th>
+                    <th>Cliente</th>
+                    <th>Vehículo</th>
+                    <th>Tipo</th>
+                    <th>Fecha</th>
+                    <th>Total</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for presupuesto in presupuestos %}
+                <tr>
+
+                    <td>{{ presupuesto.id_presupuesto }}</td>
+
+                    <td>
+                        {% if presupuesto.reparacion_id %}
+                            {{ presupuesto.reparacion.vehiculo.cliente }}
+                        {% else %}
+                            {{ presupuesto.cliente }}
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if presupuesto.reparacion_id %}
+                            {{ presupuesto.reparacion.vehiculo }}
+                        {% else %}
+                            {{ presupuesto.vehiculo }}
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {% if presupuesto.reparacion_id %}
+                            Asociado a reparación
+                        {% else %}
+                            Independiente
+                        {% endif %}
+                    </td>
+
+                    <td>
+                        {{ presupuesto.fecha_creacion|date:"d/m/Y" }}
+                    </td>
+
+                    <td>
+                        G. {{ presupuesto.total_formateado }}
+                    </td>
+
+                    <td class="acciones">
+
+                        <a href="{% url 'editar_presupuesto' presupuesto.id_presupuesto %}"
+                           class="boton boton-editar">
+                            Editar
+                        </a>
+
+                        <a href="{% url 'imprimir_presupuesto' presupuesto.id_presupuesto %}"
+                           class="boton">
+                            Imprimir
+                        </a>
+
+                        <a href="{% url 'pdf_presupuesto' presupuesto.id_presupuesto %}"
+                           class="boton">
+                            PDF
+                        </a>
+
+                        <form method="POST"
+                              action="{% url 'eliminar_presupuesto' presupuesto.id_presupuesto %}"
+                              class="formulario-eliminar">
+
+                            {% csrf_token %}
+
+                            <button type="submit" class="boton boton-eliminar">
+                                Eliminar
+                            </button>
+
+                        </form>
+
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% else %}
+
+        <div class="vacio">
+            <p>Todavía no hay presupuestos registrados.</p>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+{% endblock %}

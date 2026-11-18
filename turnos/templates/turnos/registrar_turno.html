@@ -16,18 +16,17 @@
 
     <div class="encabezado">
         <h1>
-            {% if turno %}
-                Editar turno
-            {% else %}
-                Registrar turno
-            {% endif %}
+            {% if turno %}Editar turno{% else %}Registrar turno{% endif %}
         </h1>
     </div>
 
     <div class="formulario-contenedor">
 
-        <form method="POST">
+        <form method="POST" id="formTurno">
             {% csrf_token %}
+
+            {{ formulario.cliente_id }}
+            {{ formulario.vehiculo }}
 
             {% if formulario.non_field_errors %}
                 <div class="mensaje-error">
@@ -35,74 +34,691 @@
                 </div>
             {% endif %}
 
+            <!-- CLIENTE -->
             <div class="campo-formulario">
-                <label for="{{ formulario.cliente.id_for_label }}">
-                    Cliente
-                </label>
-                {{ formulario.cliente }}
-                {{ formulario.cliente.errors }}
+                <label>Cliente</label>
+
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <input
+                        type="text"
+                        id="documentoCliente"
+                        class="campo-formulario"
+                        placeholder="Ingrese el número de documento"
+                        autocomplete="off"
+                        style="flex:1;"
+                    >
+
+                    <button type="button" class="boton" onclick="buscarCliente()">
+                        Buscar
+                    </button>
+
+                    <button
+                        type="button"
+                        class="boton boton-agregar"
+                        onclick="abrirModal('modalCliente')"
+                    >
+                        Nuevo
+                    </button>
+                </div>
+
+                <small id="resultadoCliente"></small>
+                {{ formulario.cliente_id.errors }}
             </div>
 
+            <!-- VEHÍCULO -->
+            <div class="campo-formulario">
+                <label>Vehículo</label>
+
+                <div style="display:flex; gap:8px; align-items:center;">
+                    <input
+                        type="text"
+                        id="matriculaVehiculo"
+                        class="campo-formulario"
+                        placeholder="Ingrese la matrícula o chapa"
+                        autocomplete="off"
+                        style="flex:1; text-transform:uppercase;"
+                        disabled
+                    >
+
+                    <button
+                        type="button"
+                        class="boton"
+                        id="botonBuscarVehiculo"
+                        onclick="buscarVehiculo()"
+                        disabled
+                    >
+                        Buscar
+                    </button>
+
+                    <button
+                        type="button"
+                        class="boton boton-agregar"
+                        id="botonNuevoVehiculo"
+                        onclick="abrirModal('modalVehiculo')"
+                        disabled
+                    >
+                        Nuevo
+                    </button>
+                </div>
+
+                <small id="resultadoVehiculo"></small>
+                {{ formulario.vehiculo.errors }}
+            </div>
+
+            <!-- REPARACIÓN -->
             <div class="campo-formulario">
                 <label for="{{ formulario.reparacion.id_for_label }}">
-                    Reparación
+                    Reparación (opcional)
                 </label>
+
                 {{ formulario.reparacion }}
                 {{ formulario.reparacion.errors }}
             </div>
 
+            <!-- FECHA -->
             <div class="campo-formulario">
                 <label for="{{ formulario.fecha.id_for_label }}">
                     Fecha del turno
                 </label>
+
                 {{ formulario.fecha }}
                 {{ formulario.fecha.errors }}
             </div>
 
+            <!-- HORA -->
             <div class="campo-formulario">
                 <label for="{{ formulario.hora.id_for_label }}">
                     Hora del turno
                 </label>
+
                 {{ formulario.hora }}
                 {{ formulario.hora.errors }}
             </div>
 
+            <!-- COMENTARIOS -->
             <div class="campo-formulario">
                 <label for="{{ formulario.comentarios.id_for_label }}">
                     Comentarios
                 </label>
+
                 {{ formulario.comentarios }}
                 {{ formulario.comentarios.errors }}
             </div>
 
-            <div class="campo-formulario">
-                <label for="{{ formulario.estado.id_for_label }}">
-                    Estado
-                </label>
-                {{ formulario.estado }}
-                {{ formulario.estado.errors }}
-            </div>
-
             <div class="acciones-formulario">
-
                 <a href="{% url 'lista_turnos' %}" class="boton">
                     Cancelar
                 </a>
 
                 <button type="submit" class="boton">
-                    {% if turno %}
-                        Guardar cambios
-                    {% else %}
-                        Registrar turno
-                    {% endif %}
+                    {% if turno %}Guardar cambios{% else %}Registrar turno{% endif %}
                 </button>
-
             </div>
 
         </form>
+    </div>
+</div>
+
+
+<!-- MODAL NUEVO CLIENTE -->
+<div id="modalCliente" class="modal">
+    <div class="modal-contenido">
+
+        <div class="modal-encabezado">
+            <h2>Registrar cliente</h2>
+            <button type="button" onclick="cerrarModal('modalCliente')">×</button>
+        </div>
+
+        <form id="formNuevoCliente">
+            {% csrf_token %}
+
+            <div class="campo-formulario">
+                <label for="nuevoNombre">Nombre</label>
+                <input type="text" name="nombre" id="nuevoNombre"
+                       class="campo-formulario" required>
+            </div>
+
+            <div class="campo-formulario">
+                <label for="nuevoApellido">Apellido</label>
+                <input type="text" name="apellido" id="nuevoApellido"
+                       class="campo-formulario" required>
+            </div>
+
+            <div class="campo-formulario">
+                <label for="nuevoDocumento">Documento</label>
+                <input type="text" name="documento" id="nuevoDocumento"
+                       class="campo-formulario" required>
+            </div>
+
+            <div class="campo-formulario">
+                <label for="nuevoTelefono">Teléfono</label>
+                <input type="text" name="telefono" id="nuevoTelefono"
+                       class="campo-formulario" required>
+            </div>
+
+            <div class="campo-formulario">
+                <label for="nuevoEmail">Correo electrónico</label>
+                <input type="email" name="email" id="nuevoEmail"
+                       class="campo-formulario">
+            </div>
+
+            <div id="erroresCliente" class="mensaje-error"></div>
+
+            <div class="acciones-formulario">
+                <button type="button" class="boton"
+                        onclick="cerrarModal('modalCliente')">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="boton">
+                    Guardar cliente
+                </button>
+            </div>
+        </form>
 
     </div>
-
 </div>
+
+
+<!-- MODAL NUEVO VEHÍCULO -->
+<div id="modalVehiculo" class="modal">
+    <div class="modal-contenido">
+
+        <div class="modal-encabezado">
+            <h2>Registrar vehículo</h2>
+            <button type="button" onclick="cerrarModal('modalVehiculo')">×</button>
+        </div>
+
+        <form id="formNuevoVehiculo">
+            {% csrf_token %}
+
+            <input type="hidden" name="cliente" id="clienteVehiculo">
+
+            <div class="campo-formulario">
+                <label for="nuevoModelo">Modelo</label>
+                <select name="modelo" id="nuevoModelo"
+                        class="campo-formulario" required>
+                    <option value="">Seleccione un modelo</option>
+                    {% for modelo in modelos_disponibles %}
+                        <option value="{{ modelo.pk }}">{{ modelo }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="campo-formulario">
+                <label for="nuevoAnio">Año</label>
+                <input type="number" name="anio" id="nuevoAnio"
+                       class="campo-formulario" required>
+            </div>
+
+            <div class="campo-formulario">
+                <label for="nuevaMatricula">Matrícula / chapa</label>
+                <input type="text" name="matricula" id="nuevaMatricula"
+                       class="campo-formulario" style="text-transform:uppercase;"
+                       required>
+            </div>
+
+            <div class="campo-formulario">
+                <label for="nuevoChasis">Número de chasis</label>
+                <input type="text" name="chasis" id="nuevoChasis"
+                       class="campo-formulario" required>
+            </div>
+
+            <div class="campo-formulario">
+                <label for="nuevoColor">Color</label>
+                <select name="color" id="nuevoColor"
+                        class="campo-formulario" required>
+                    <option value="">Seleccione un color</option>
+                    {% for color in colores_disponibles %}
+                        <option value="{{ color.pk }}">{{ color }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div id="erroresVehiculo" class="mensaje-error"></div>
+
+            <div class="acciones-formulario">
+                <button type="button" class="boton"
+                        onclick="cerrarModal('modalVehiculo')">
+                    Cancelar
+                </button>
+
+                <button type="submit" class="boton">
+                    Guardar vehículo
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
+
+
+<style>
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 1000;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+    }
+
+    .modal-contenido {
+        background: var(--fondo-tarjeta, white);
+        color: var(--texto-principal, #222);
+        width: 100%;
+        max-width: 500px;
+        max-height: 90vh;
+        overflow-y: auto;
+        padding: 25px;
+        border-radius: 10px;
+    }
+
+    .modal-encabezado {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .modal-encabezado button {
+        border: none;
+        background: transparent;
+        font-size: 25px;
+        cursor: pointer;
+        color: inherit;
+    }
+
+    .modal .campo-formulario {
+        width: 100%;
+        box-sizing: border-box;
+    }
+</style>
+
+
+
+<script>
+    let clienteSeleccionado = null;
+    let vehiculoSeleccionado = null;
+
+    function csrfToken() {
+        return document.querySelector(
+            '#formTurno [name=csrfmiddlewaretoken]'
+        ).value;
+    }
+
+    function abrirModal(id) {
+        if (id === 'modalVehiculo' && !clienteSeleccionado) {
+            alert('Primero debe seleccionar un cliente.');
+            return;
+        }
+
+        if (id === 'modalVehiculo') {
+            document.getElementById('clienteVehiculo').value =
+                clienteSeleccionado.id;
+        }
+
+        document.getElementById(id).style.display = 'flex';
+    }
+
+    function cerrarModal(id) {
+        document.getElementById(id).style.display = 'none';
+    }
+
+    function mostrarMensaje(elemento, mensaje, error = false) {
+        elemento.textContent = mensaje;
+        elemento.style.color = error ? '#dc3545' : '#198754';
+    }
+
+    function limpiarReparaciones(mensaje = 'Seleccione un vehículo para ver sus reparaciones.') {
+        const select = document.getElementById('id_reparacion');
+
+        select.innerHTML = '';
+
+        const opcion = document.createElement('option');
+        opcion.value = '';
+        opcion.textContent = 'Sin reparación (opcional)';
+
+        select.appendChild(opcion);
+        select.disabled = true;
+    }
+
+    async function cargarReparaciones(vehiculoId, reparacionId = '') {
+        const select = document.getElementById('id_reparacion');
+
+        select.innerHTML = '';
+
+        const cargando = document.createElement('option');
+        cargando.value = '';
+        cargando.textContent = 'Cargando reparaciones...';
+        select.appendChild(cargando);
+        select.disabled = true;
+
+        if (!clienteSeleccionado || !vehiculoId) {
+            limpiarReparaciones();
+            return;
+        }
+
+        try {
+            let url = "{% url 'buscar_reparaciones_vehiculo' %}" +
+                "?cliente_id=" + encodeURIComponent(clienteSeleccionado.id) +
+                "&vehiculo_id=" + encodeURIComponent(vehiculoId);
+
+            {% if turno %}
+                url += "&turno_id={{ turno.pk }}";
+            {% endif %}
+
+            const respuesta = await fetch(url);
+            const datos = await respuesta.json();
+
+            select.innerHTML = '';
+
+            const opcionVacia = document.createElement('option');
+            opcionVacia.value = '';
+            opcionVacia.textContent = 'Sin reparación (opcional)';
+            select.appendChild(opcionVacia);
+
+            if (!respuesta.ok) {
+                mostrarMensaje(
+                    document.getElementById('resultadoVehiculo'),
+                    datos.mensaje || 'No cuenta con reparaciones registradas para este vehículo.',
+                    true
+                );
+                select.disabled = false;
+                return;
+            }
+
+            if (datos.reparaciones.length === 0) {
+                const opcion = document.createElement('option');
+                opcion.value = '';
+                opcion.textContent = 'No hay reparaciones disponibles';
+                opcion.selected = true;
+                select.appendChild(opcion);
+            } else {
+                datos.reparaciones.forEach(function(reparacion) {
+                    const opcion = document.createElement('option');
+                    opcion.value = reparacion.id;
+                    opcion.textContent = reparacion.texto;
+
+                    if (String(reparacion.id) === String(reparacionId)) {
+                        opcion.selected = true;
+                    }
+
+                    select.appendChild(opcion);
+                });
+            }
+
+            select.disabled = false;
+
+        } catch (error) {
+            limpiarReparaciones();
+
+            mostrarMensaje(
+                document.getElementById('resultadoVehiculo'),
+                'No se pudieron cargar las reparaciones.',
+                true
+            );
+        }
+    }
+
+    function seleccionarCliente(cliente) {
+        clienteSeleccionado = cliente;
+        vehiculoSeleccionado = null;
+
+        document.getElementById('id_cliente_id').value = cliente.id;
+        document.getElementById('id_vehiculo').value = '';
+
+        document.getElementById('documentoCliente').value =
+            cliente.documento;
+
+        document.getElementById('matriculaVehiculo').value = '';
+        document.getElementById('matriculaVehiculo').disabled = false;
+
+        document.getElementById('botonBuscarVehiculo').disabled = false;
+        document.getElementById('botonNuevoVehiculo').disabled = false;
+
+        limpiarReparaciones();
+
+        mostrarMensaje(
+            document.getElementById('resultadoCliente'),
+            'Cliente seleccionado: ' + cliente.nombre
+        );
+
+        mostrarMensaje(
+            document.getElementById('resultadoVehiculo'),
+            'Ahora puede buscar o registrar un vehículo.'
+        );
+    }
+
+    async function buscarCliente() {
+        const documento = document.getElementById(
+            'documentoCliente'
+        ).value.trim();
+
+        const resultado = document.getElementById('resultadoCliente');
+
+        if (!documento) {
+            mostrarMensaje(resultado, 'Ingrese un número de documento.', true);
+            return;
+        }
+
+        try {
+            const respuesta = await fetch(
+                "{% url 'buscar_cliente_reparacion' %}?documento=" +
+                encodeURIComponent(documento)
+            );
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok || !datos.encontrado) {
+                clienteSeleccionado = null;
+                vehiculoSeleccionado = null;
+
+                document.getElementById('id_cliente_id').value = '';
+                document.getElementById('id_vehiculo').value = '';
+                document.getElementById('matriculaVehiculo').value = '';
+                document.getElementById('matriculaVehiculo').disabled = true;
+                document.getElementById('botonBuscarVehiculo').disabled = true;
+                document.getElementById('botonNuevoVehiculo').disabled = true;
+
+                limpiarReparaciones();
+
+                mostrarMensaje(resultado, datos.mensaje, true);
+                return;
+            }
+
+            seleccionarCliente(datos);
+
+        } catch (error) {
+            mostrarMensaje(resultado, 'No se pudo realizar la búsqueda.', true);
+        }
+    }
+
+    function seleccionarVehiculo(vehiculo, reparacionId = '') {
+        vehiculoSeleccionado = vehiculo;
+
+        document.getElementById('id_vehiculo').value = vehiculo.id;
+        document.getElementById('matriculaVehiculo').value =
+            vehiculo.matricula;
+
+        mostrarMensaje(
+            document.getElementById('resultadoVehiculo'),
+            'Vehículo seleccionado: ' + vehiculo.matricula +
+            ' - ' + vehiculo.modelo
+        );
+
+        cargarReparaciones(vehiculo.id, reparacionId);
+    }
+
+    async function buscarVehiculo() {
+        if (!clienteSeleccionado) {
+            mostrarMensaje(
+                document.getElementById('resultadoVehiculo'),
+                'Primero debe seleccionar un cliente.',
+                true
+            );
+            return;
+        }
+
+        const matricula = document.getElementById(
+            'matriculaVehiculo'
+        ).value.trim();
+
+        const resultado = document.getElementById('resultadoVehiculo');
+
+        if (!matricula) {
+            mostrarMensaje(resultado, 'Ingrese una matrícula.', true);
+            return;
+        }
+
+        try {
+            const respuesta = await fetch(
+                "{% url 'buscar_vehiculo_reparacion' %}?matricula=" +
+                encodeURIComponent(matricula) +
+                "&cliente_id=" + encodeURIComponent(clienteSeleccionado.id)
+            );
+
+            const datos = await respuesta.json();
+
+            if (!respuesta.ok || !datos.encontrado) {
+                document.getElementById('id_vehiculo').value = '';
+                vehiculoSeleccionado = null;
+                limpiarReparaciones();
+
+                mostrarMensaje(resultado, datos.mensaje, true);
+                return;
+            }
+
+            seleccionarVehiculo(datos);
+
+        } catch (error) {
+            mostrarMensaje(resultado, 'No se pudo realizar la búsqueda.', true);
+        }
+    }
+
+    document.getElementById('formNuevoCliente').addEventListener(
+        'submit',
+        async function(event) {
+            event.preventDefault();
+
+            const formulario = this;
+            const datos = new FormData(formulario);
+            const errores = document.getElementById('erroresCliente');
+
+            errores.textContent = '';
+
+            try {
+                const respuesta = await fetch(
+                    "{% url 'crear_cliente_rapido_reparacion' %}",
+                    {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken()
+                        },
+                        body: datos
+                    }
+                );
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok || !resultado.guardado) {
+                    errores.textContent = Object.values(
+                        resultado.errores || {}
+                    ).flat().join(' ');
+                    return;
+                }
+
+                seleccionarCliente(resultado);
+                formulario.reset();
+                cerrarModal('modalCliente');
+
+            } catch (error) {
+                errores.textContent = 'No se pudo guardar el cliente.';
+            }
+        }
+    );
+
+    document.getElementById('formNuevoVehiculo').addEventListener(
+        'submit',
+        async function(event) {
+            event.preventDefault();
+
+            if (!clienteSeleccionado) {
+                alert('Primero debe seleccionar un cliente.');
+                return;
+            }
+
+            const formulario = this;
+            const datos = new FormData(formulario);
+            const errores = document.getElementById('erroresVehiculo');
+
+            datos.set('cliente', clienteSeleccionado.id);
+            errores.textContent = '';
+
+            try {
+                const respuesta = await fetch(
+                    "{% url 'crear_vehiculo_rapido_reparacion' %}",
+                    {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken()
+                        },
+                        body: datos
+                    }
+                );
+
+                const resultado = await respuesta.json();
+
+                if (!respuesta.ok || !resultado.guardado) {
+                    errores.textContent = Object.values(
+                        resultado.errores || {}
+                    ).flat().join(' ');
+                    return;
+                }
+
+                seleccionarVehiculo(resultado);
+                formulario.reset();
+                cerrarModal('modalVehiculo');
+
+            } catch (error) {
+                errores.textContent = 'No se pudo guardar el vehículo.';
+            }
+        }
+    );
+
+    document.addEventListener('DOMContentLoaded', function() {
+
+        {% if turno %}
+            seleccionarCliente({
+                id: '{{ turno.cliente_id }}',
+                nombre: '{{ turno.cliente|escapejs }}',
+                documento: '{{ turno.cliente.documento|escapejs }}'
+            });
+
+            seleccionarVehiculo({
+                id: '{{ turno.vehiculo_id }}',
+                matricula: '{{ turno.vehiculo.matricula|escapejs }}',
+                modelo: '{{ turno.vehiculo.modelo|escapejs }}'
+            }, '{{ turno.reparacion_id|default:"" }}');
+
+        {% elif reparacion_preseleccionada %}
+            seleccionarCliente({
+                id: '{{ reparacion_preseleccionada.vehiculo.cliente_id }}',
+                nombre: '{{ reparacion_preseleccionada.vehiculo.cliente|escapejs }}',
+                documento: '{{ reparacion_preseleccionada.vehiculo.cliente.documento|escapejs }}'
+            });
+
+            seleccionarVehiculo({
+                id: '{{ reparacion_preseleccionada.vehiculo_id }}',
+                matricula: '{{ reparacion_preseleccionada.vehiculo.matricula|escapejs }}',
+                modelo: '{{ reparacion_preseleccionada.vehiculo.modelo|escapejs }}'
+            }, '{{ reparacion_preseleccionada.pk }}');
+        {% endif %}
+
+    });
+</script>
+
 
 {% endblock %}
