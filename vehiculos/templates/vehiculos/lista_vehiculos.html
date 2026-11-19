@@ -18,9 +18,12 @@
             <a href="{% url 'home' %}" class="boton menu">
                 Volver al menú principal
             </a>
-            <a href="{% url 'registrar_vehiculo' %}" class="boton nuevo">
-                + Registrar vehículo
-            </a>
+
+            {% if perms.vehiculos.add_vehiculo %}
+                <a href="{% url 'registrar_vehiculo' %}" class="boton nuevo">
+                    + Registrar vehículo
+                </a>
+            {% endif %}
         </div>
     </div>
 
@@ -52,8 +55,14 @@
                         <th>Matrícula</th>
                         <th>Chasis</th>
                         <th>Color</th>
-                        <th>Editar</th>
-                        <th>Eliminar</th>
+
+                        {% if perms.vehiculos.change_vehiculo %}
+                            <th>Editar</th>
+                        {% endif %}
+
+                        {% if perms.vehiculos.delete_vehiculo %}
+                            <th>Eliminar</th>
+                        {% endif %}
                     </tr>
                 </thead>
 
@@ -68,19 +77,25 @@
                             <td>{{ vehiculo.chasis }}</td>
                             <td>{{ vehiculo.color }}</td>
 
-                            <td>
-                                <a href="{% url 'editar_vehiculo' vehiculo.pk %}"
-                                   class="boton editar">Editar</a>
-                            </td>
+                            {% if perms.vehiculos.change_vehiculo %}
+                                <td>
+                                    <a href="{% url 'editar_vehiculo' vehiculo.pk %}"
+                                       class="boton editar">
+                                        Editar
+                                    </a>
+                                </td>
+                            {% endif %}
 
-                            <td>
-                                <button type="button"
-                                        class="boton eliminar"
-                                        data-url="{% url 'eliminar_vehiculo' vehiculo.pk %}"
-                                        onclick="abrirConfirmacion(this)">
-                                    Eliminar
-                                </button>
-                            </td>
+                            {% if perms.vehiculos.delete_vehiculo %}
+                                <td>
+                                    <button type="button"
+                                            class="boton eliminar"
+                                            data-url="{% url 'eliminar_vehiculo' vehiculo.pk %}"
+                                            onclick="abrirConfirmacion(this)">
+                                        Eliminar
+                                    </button>
+                                </td>
+                            {% endif %}
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -91,6 +106,7 @@
             {% if pagina.has_previous %}
                 <a class="pagina"
                    href="?q={{ busqueda|urlencode }}&page=1">Primera</a>
+
                 <a class="pagina"
                    href="?q={{ busqueda|urlencode }}&page={{ pagina.previous_page_number }}">Anterior</a>
             {% else %}
@@ -103,13 +119,16 @@
                     <span class="pagina activa">{{ numero }}</span>
                 {% else %}
                     <a class="pagina"
-                       href="?q={{ busqueda|urlencode }}&page={{ numero }}">{{ numero }}</a>
+                       href="?q={{ busqueda|urlencode }}&page={{ numero }}">
+                        {{ numero }}
+                    </a>
                 {% endif %}
             {% endfor %}
 
             {% if pagina.has_next %}
                 <a class="pagina"
                    href="?q={{ busqueda|urlencode }}&page={{ pagina.next_page_number }}">Siguiente</a>
+
                 <a class="pagina"
                    href="?q={{ busqueda|urlencode }}&page={{ pagina.paginator.num_pages }}">Última</a>
             {% else %}
@@ -127,63 +146,84 @@
         <div class="vacio">
             {% if busqueda %}
                 <p>No se encontraron vehículos con esos datos.</p>
+
                 <a href="{% url 'lista_vehiculos' %}"
-                   class="boton menu">Ver todos los vehículos</a>
+                   class="boton menu">
+                    Ver todos los vehículos
+                </a>
             {% else %}
                 <p>Todavía no hay vehículos registrados.</p>
-                <a href="{% url 'registrar_vehiculo' %}"
-                   class="boton nuevo">Registrar primer vehículo</a>
+
+                {% if perms.vehiculos.add_vehiculo %}
+                    <a href="{% url 'registrar_vehiculo' %}"
+                       class="boton nuevo">
+                        Registrar primer vehículo
+                    </a>
+                {% endif %}
             {% endif %}
         </div>
     {% endif %}
 
 </main>
 
-<div id="modal-eliminar" class="modal">
-    <div class="modal-contenido">
-        <div class="modal-icono">!</div>
-        <h2>¿Eliminar vehículo?</h2>
-        <p>Esta acción eliminará el registro del vehículo. ¿Deseas continuar?</p>
+{% if perms.vehiculos.delete_vehiculo %}
 
-        <form method="POST" id="form-confirmar-eliminacion">
-            {% csrf_token %}
+    <div id="modal-eliminar" class="modal">
+        <div class="modal-contenido">
+            <div class="modal-icono">!</div>
 
-            <div class="modal-acciones">
-                <button type="button" class="boton cancelar"
-                        onclick="cerrarConfirmacion()">Cancelar</button>
-                <button type="submit" class="boton eliminar">Eliminar</button>
-            </div>
-        </form>
+            <h2>¿Eliminar vehículo?</h2>
+
+            <p>
+                Esta acción eliminará el registro del vehículo. ¿Deseas continuar?
+            </p>
+
+            <form method="POST" id="form-confirmar-eliminacion">
+                {% csrf_token %}
+
+                <div class="modal-acciones">
+                    <button type="button" class="boton cancelar"
+                            onclick="cerrarConfirmacion()">
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="boton eliminar">
+                        Eliminar
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
 
-<script>
-    const modalEliminar = document.getElementById('modal-eliminar');
-    const formularioEliminar = document.getElementById(
-        'form-confirmar-eliminacion'
-    );
+    <script>
+        const modalEliminar = document.getElementById('modal-eliminar');
+        const formularioEliminar = document.getElementById(
+            'form-confirmar-eliminacion'
+        );
 
-    function abrirConfirmacion(boton) {
-        formularioEliminar.action = boton.dataset.url;
-        modalEliminar.style.display = 'flex';
-    }
-
-    function cerrarConfirmacion() {
-        modalEliminar.style.display = 'none';
-        formularioEliminar.action = '';
-    }
-
-    modalEliminar.addEventListener('click', function(event) {
-        if (event.target === modalEliminar) {
-            cerrarConfirmacion();
+        function abrirConfirmacion(boton) {
+            formularioEliminar.action = boton.dataset.url;
+            modalEliminar.style.display = 'flex';
         }
-    });
 
-    document.addEventListener('keydown', function(event) {
-        if (event.key === 'Escape') {
-            cerrarConfirmacion();
+        function cerrarConfirmacion() {
+            modalEliminar.style.display = 'none';
+            formularioEliminar.action = '';
         }
-    });
-</script>
+
+        modalEliminar.addEventListener('click', function(event) {
+            if (event.target === modalEliminar) {
+                cerrarConfirmacion();
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                cerrarConfirmacion();
+            }
+        });
+    </script>
+
+{% endif %}
 
 {% endblock %}

@@ -14,9 +14,11 @@
     <div class="encabezado">
         <h1>Gestión de turnos</h1>
 
-        <a href="{% url 'registrar_turno' %}" class="boton">
-            + Nuevo turno
-        </a>
+        {% if perms.turnos.add_turno %}
+            <a href="{% url 'registrar_turno' %}" class="boton">
+                + Nuevo turno
+            </a>
+        {% endif %}
     </div>
 
     <form method="GET" class="filtros-reparaciones">
@@ -57,7 +59,10 @@
                     <th>Fecha</th>
                     <th>Hora</th>
                     <th>Comentarios</th>
-                    <th>Acciones</th>
+
+                    {% if perms.turnos.change_turno or perms.turnos.delete_turno or perms.reparaciones.add_reparacion %}
+                        <th>Acciones</th>
+                    {% endif %}
                 </tr>
             </thead>
 
@@ -106,46 +111,58 @@
                             {% endif %}
                         </td>
 
-                        <td>
-                            <div class="acciones-tabla">
+                        {% if perms.turnos.change_turno or perms.turnos.delete_turno or perms.reparaciones.add_reparacion %}
+                            <td>
+                                <div class="acciones-tabla">
 
-                                <a
-                                    href="{% url 'editar_turno' turno.id_turno %}"
-                                    class="boton editar">
-                                    Editar
-                                </a>
+                                    {% if perms.turnos.change_turno %}
+                                        <a
+                                            href="{% url 'editar_turno' turno.id_turno %}"
+                                            class="boton editar">
+                                            Editar
+                                        </a>
+                                    {% endif %}
 
-                                {% if not turno.reparacion and turno.vehiculo %}
-                                    <form
-                                        method="POST"
-                                        action="{% url 'crear_reparacion_desde_turno' turno.id_turno %}"
-                                        onsubmit="return confirm('¿Deseás crear una reparación para este turno?');"
-                                    >
-                                        {% csrf_token %}
+                                    {% if perms.reparaciones.add_reparacion %}
+                                        {% if not turno.reparacion and turno.vehiculo %}
+                                            <form
+                                                method="POST"
+                                                action="{% url 'crear_reparacion_desde_turno' turno.id_turno %}"
+                                                onsubmit="return confirm('¿Deseás crear una reparación para este turno?');"
+                                            >
+                                                {% csrf_token %}
 
+                                                <button
+                                                    type="submit"
+                                                    class="boton">
+                                                    Crear reparación
+                                                </button>
+                                            </form>
+                                        {% endif %}
+                                    {% endif %}
+
+                                    {% if perms.turnos.delete_turno %}
                                         <button
-                                            type="submit"
-                                            class="boton">
-                                            Crear reparación
+                                            type="button"
+                                            class="boton eliminar"
+                                            onclick="abrirModal({{ turno.id_turno }})">
+                                            Eliminar
                                         </button>
-                                    </form>
-                                {% endif %}
+                                    {% endif %}
 
-                                <button
-                                    type="button"
-                                    class="boton eliminar"
-                                    onclick="abrirModal({{ turno.id_turno }})">
-                                    Eliminar
-                                </button>
-
-                            </div>
-                        </td>
+                                </div>
+                            </td>
+                        {% endif %}
                     </tr>
 
                 {% empty %}
 
                     <tr>
-                        <td colspan="8" class="vacio">
+                        {% if perms.turnos.change_turno or perms.turnos.delete_turno or perms.reparaciones.add_reparacion %}
+                            <td colspan="8" class="vacio">
+                        {% else %}
+                            <td colspan="7" class="vacio">
+                        {% endif %}
                             No hay turnos registrados.
                         </td>
                     </tr>
@@ -188,59 +205,69 @@
 
 </div>
 
-<!-- Modal de eliminación -->
+{% if perms.turnos.delete_turno %}
 
-<div id="modalEliminar" class="modal">
+    <!-- Modal de eliminación -->
 
-    <div class="modal-contenido">
+    <div id="modalEliminar" class="modal">
 
-        <h3>Eliminar turno</h3>
+        <div class="modal-contenido">
 
-        <p>¿Estás segura de que deseas eliminar este turno?</p>
+            <h3>Eliminar turno</h3>
 
-        <form id="formularioEliminar" method="POST">
-            {% csrf_token %}
+            <p>¿Estás segura de que deseas eliminar este turno?</p>
 
-            <div class="acciones-formulario">
+            <form id="formularioEliminar" method="POST">
+                {% csrf_token %}
 
-                <button
-                    type="button"
-                    class="boton"
-                    onclick="cerrarModal()">
-                    Cancelar
-                </button>
+                <div class="acciones-formulario">
 
-                <button type="submit" class="boton eliminar">
-                    Eliminar
-                </button>
+                    <button
+                        type="button"
+                        class="boton"
+                        onclick="cerrarModal()">
+                        Cancelar
+                    </button>
 
-            </div>
-        </form>
+                    <button type="submit" class="boton eliminar">
+                        Eliminar
+                    </button>
+
+                </div>
+            </form>
+
+        </div>
 
     </div>
 
-</div>
+    <script>
+        function abrirModal(id) {
+            const modal = document.getElementById('modalEliminar');
+            const formulario = document.getElementById('formularioEliminar');
 
-<script>
-    function abrirModal(id) {
-        const modal = document.getElementById('modalEliminar');
-        const formulario = document.getElementById('formularioEliminar');
-
-        formulario.action = `/turnos/eliminar/${id}/`;
-        modal.style.display = 'flex';
-    }
-
-    function cerrarModal() {
-        document.getElementById('modalEliminar').style.display = 'none';
-    }
-
-    window.addEventListener('click', function(event) {
-        const modal = document.getElementById('modalEliminar');
-
-        if (event.target === modal) {
-            cerrarModal();
+            formulario.action = `/turnos/eliminar/${id}/`;
+            modal.style.display = 'flex';
         }
-    });
-</script>
+
+        function cerrarModal() {
+            document.getElementById('modalEliminar').style.display = 'none';
+        }
+
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('modalEliminar');
+
+            if (event.target === modal) {
+                cerrarModal();
+            }
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Escape') {
+                cerrarModal();
+            }
+        });
+    </script>
+
+{% endif %}
 
 {% endblock %}

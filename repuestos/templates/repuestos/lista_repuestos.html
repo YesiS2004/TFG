@@ -2,9 +2,11 @@
 {% extends 'base.html' %}
 
 {% block titulo %}Repuestos{% endblock %}
+
 {% block migas %}
     <span>Repuestos</span>
 {% endblock %}
+
 {% block contenido %}
 
 <main class="contenido">
@@ -17,9 +19,11 @@
                 Volver al menú principal
             </a>
 
-            <a href="{% url 'registrar_repuesto' %}" class="boton nuevo">
-                + Registrar repuesto
-            </a>
+            {% if perms.repuestos.add_repuesto %}
+                <a href="{% url 'registrar_repuesto' %}" class="boton nuevo">
+                    + Registrar repuesto
+                </a>
+            {% endif %}
         </div>
     </div>
 
@@ -56,8 +60,14 @@
                         <th>Nombre del repuesto</th>
                         <th>Costo</th>
                         <th>Cantidad disponible</th>
-                        <th>Editar</th>
-                        <th>Eliminar</th>
+
+                        {% if perms.repuestos.change_repuesto %}
+                            <th>Editar</th>
+                        {% endif %}
+
+                        {% if perms.repuestos.delete_repuesto %}
+                            <th>Eliminar</th>
+                        {% endif %}
                     </tr>
                 </thead>
 
@@ -68,23 +78,27 @@
                             <td>Gs. {{ repuesto.costo_formateado }}</td>
                             <td>{{ repuesto.cantidad }}</td>
 
-                            <td>
-                                <a
-                                    href="{% url 'editar_repuesto' repuesto.pk %}"
-                                    class="boton editar">
-                                    Editar
-                                </a>
-                            </td>
+                            {% if perms.repuestos.change_repuesto %}
+                                <td>
+                                    <a
+                                        href="{% url 'editar_repuesto' repuesto.pk %}"
+                                        class="boton editar">
+                                        Editar
+                                    </a>
+                                </td>
+                            {% endif %}
 
-                            <td>
-                                <button
-                                    type="button"
-                                    class="boton eliminar"
-                                    data-url="{% url 'eliminar_repuesto' repuesto.pk %}"
-                                    onclick="abrirConfirmacion(this)">
-                                    Eliminar
-                                </button>
-                            </td>
+                            {% if perms.repuestos.delete_repuesto %}
+                                <td>
+                                    <button
+                                        type="button"
+                                        class="boton eliminar"
+                                        data-url="{% url 'eliminar_repuesto' repuesto.pk %}"
+                                        onclick="abrirConfirmacion(this)">
+                                        Eliminar
+                                    </button>
+                                </td>
+                            {% endif %}
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -153,9 +167,11 @@
             {% else %}
                 <p>Todavía no hay repuestos registrados.</p>
 
-                <a href="{% url 'registrar_repuesto' %}" class="boton nuevo">
-                    Registrar primer repuesto
-                </a>
+                {% if perms.repuestos.add_repuesto %}
+                    <a href="{% url 'registrar_repuesto' %}" class="boton nuevo">
+                        Registrar primer repuesto
+                    </a>
+                {% endif %}
             {% endif %}
         </div>
 
@@ -163,67 +179,69 @@
 
 </main>
 
-<!-- Ventana para confirmar la eliminación -->
-<div id="modal-eliminar" class="modal">
-    <div class="modal-contenido">
+{% if perms.repuestos.delete_repuesto %}
+    <!-- Ventana para confirmar la eliminación -->
+    <div id="modal-eliminar" class="modal">
+        <div class="modal-contenido">
 
-        <div class="modal-icono">!</div>
+            <div class="modal-icono">!</div>
 
-        <h2>¿Eliminar repuesto?</h2>
+            <h2>¿Eliminar repuesto?</h2>
 
-        <p>
-            Esta acción eliminará el registro del repuesto.
-            ¿Deseas continuar?
-        </p>
+            <p>
+                Esta acción eliminará el registro del repuesto.
+                ¿Deseas continuar?
+            </p>
 
-        <form method="POST" id="form-confirmar-eliminacion">
-            {% csrf_token %}
+            <form method="POST" id="form-confirmar-eliminacion">
+                {% csrf_token %}
 
-            <div class="modal-acciones">
-                <button
-                    type="button"
-                    class="boton cancelar"
-                    onclick="cerrarConfirmacion()">
-                    Cancelar
-                </button>
+                <div class="modal-acciones">
+                    <button
+                        type="button"
+                        class="boton cancelar"
+                        onclick="cerrarConfirmacion()">
+                        Cancelar
+                    </button>
 
-                <button type="submit" class="boton eliminar">
-                    Eliminar
-                </button>
-            </div>
-        </form>
+                    <button type="submit" class="boton eliminar">
+                        Eliminar
+                    </button>
+                </div>
+            </form>
 
+        </div>
     </div>
-</div>
 
-<script>
-    const modalEliminar = document.getElementById('modal-eliminar');
+    <script>
+        const modalEliminar = document.getElementById('modal-eliminar');
 
-    const formularioEliminar = document.getElementById(
-        'form-confirmar-eliminacion'
-    );
+        const formularioEliminar = document.getElementById(
+            'form-confirmar-eliminacion'
+        );
 
-    function abrirConfirmacion(boton) {
-        formularioEliminar.action = boton.dataset.url;
-        modalEliminar.style.display = 'flex';
-    }
-
-    function cerrarConfirmacion() {
-        modalEliminar.style.display = 'none';
-        formularioEliminar.action = '';
-    }
-
-    modalEliminar.addEventListener('click', function(evento) {
-        if (evento.target === modalEliminar) {
-            cerrarConfirmacion();
+        function abrirConfirmacion(boton) {
+            formularioEliminar.action = boton.dataset.url;
+            modalEliminar.style.display = 'flex';
         }
-    });
 
-    document.addEventListener('keydown', function(evento) {
-        if (evento.key === 'Escape') {
-            cerrarConfirmacion();
+        function cerrarConfirmacion() {
+            modalEliminar.style.display = 'none';
+            formularioEliminar.action = '';
         }
-    });
-</script>
+
+        modalEliminar.addEventListener('click', function(evento) {
+            if (evento.target === modalEliminar) {
+                cerrarConfirmacion();
+            }
+        });
+
+        document.addEventListener('keydown', function(evento) {
+            if (evento.key === 'Escape') {
+                cerrarConfirmacion();
+            }
+        });
+    </script>
+{% endif %}
 
 {% endblock %}

@@ -14,9 +14,11 @@
     <div class="encabezado">
         <h1>Gestión de pedidos</h1>
 
-        <a href="{% url 'registrar_pedido' %}" class="boton">
-            + Nuevo pedido
-        </a>
+        {% if perms.pedidos.add_pedido %}
+            <a href="{% url 'registrar_pedido' %}" class="boton">
+                + Nuevo pedido
+            </a>
+        {% endif %}
     </div>
 
     <!-- Búsqueda y filtros -->
@@ -74,7 +76,10 @@
                     <th>Total</th>
                     <th>Estado</th>
                     <th>Fecha de recepción</th>
-                    <th>Acciones</th>
+
+                    {% if perms.pedidos.change_pedido or perms.pedidos.delete_pedido %}
+                        <th>Acciones</th>
+                    {% endif %}
                 </tr>
             </thead>
 
@@ -117,70 +122,99 @@
                             {% endif %}
                         </td>
 
-                        <td class="celda-acciones-pedido">
+                        {% if perms.pedidos.change_pedido or perms.pedidos.delete_pedido %}
 
-                            <div class="acciones-pedido">
+                            <td class="celda-acciones-pedido">
 
-                                <a href="{% url 'editar_pedido' pedido.id_pedido %}"
-                                   class="boton-accion-pedido editar-pedido">
-                                    <span>Editar</span>
-                                </a>
+                                <div class="acciones-pedido">
 
-                                {% if pedido.estado == 'Pedido realizado' or pedido.estado == 'En camino' %}
+                                    {% if perms.pedidos.change_pedido %}
 
-                                    <form method="POST"
-                                          action="{% url 'avanzar_estado_pedido' pedido.id_pedido %}"
-                                          class="form-accion-pedido">
+                                        <a
+                                            href="{% url 'editar_pedido' pedido.id_pedido %}"
+                                            class="boton-accion-pedido editar-pedido"
+                                        >
+                                            <span>Editar</span>
+                                        </a>
 
-                                        {% csrf_token %}
+                                        {% if pedido.estado == 'Pedido realizado' or pedido.estado == 'En camino' %}
 
-                                        <button type="submit"
-                                                class="boton-accion-pedido avanzar-pedido">
-                                            Avanzar estado
+                                            <form
+                                                method="POST"
+                                                action="{% url 'avanzar_estado_pedido' pedido.id_pedido %}"
+                                                class="form-accion-pedido"
+                                            >
+
+                                                {% csrf_token %}
+
+                                                <button
+                                                    type="submit"
+                                                    class="boton-accion-pedido avanzar-pedido"
+                                                >
+                                                    Avanzar estado
+                                                </button>
+
+                                            </form>
+
+                                        {% endif %}
+
+                                        <form
+                                            method="POST"
+                                            action="{% url 'actualizar_estado_pedido' pedido.id_pedido %}"
+                                            class="formulario-estado-pedido"
+                                        >
+
+                                            {% csrf_token %}
+
+                                            <select name="estado">
+                                                {% for valor, etiqueta in estados %}
+                                                    <option
+                                                        value="{{ valor }}"
+                                                        {% if pedido.estado == valor %}selected{% endif %}
+                                                    >
+                                                        {{ etiqueta }}
+                                                    </option>
+                                                {% endfor %}
+                                            </select>
+
+                                            <button
+                                                type="submit"
+                                                class="boton-accion-pedido cambiar-pedido"
+                                            >
+                                                Cambiar estado
+                                            </button>
+
+                                        </form>
+
+                                    {% endif %}
+
+                                    {% if perms.pedidos.delete_pedido %}
+
+                                        <button
+                                            type="button"
+                                            class="boton-accion-pedido eliminar-pedido"
+                                            onclick="abrirModal({{ pedido.id_pedido }})"
+                                        >
+                                            Eliminar
                                         </button>
 
-                                    </form>
+                                    {% endif %}
 
-                                {% endif %}
+                                </div>
 
-                                <form method="POST"
-                                      action="{% url 'actualizar_estado_pedido' pedido.id_pedido %}"
-                                      class="formulario-estado-pedido">
+                            </td>
 
-                                    {% csrf_token %}
-
-                                    <select name="estado">
-                                        {% for valor, etiqueta in estados %}
-                                            <option value="{{ valor }}"
-                                                {% if pedido.estado == valor %}selected{% endif %}>
-                                                {{ etiqueta }}
-                                            </option>
-                                        {% endfor %}
-                                    </select>
-
-                                    <button type="submit"
-                                            class="boton-accion-pedido cambiar-pedido">
-                                        Cambiar estado
-                                    </button>
-
-                                </form>
-
-                                <button type="button"
-                                        class="boton-accion-pedido eliminar-pedido"
-                                        onclick="abrirModal({{ pedido.id_pedido }})">
-                                    Eliminar
-                                </button>
-
-                            </div>
-
-                        </td>
+                        {% endif %}
 
                     </tr>
 
                 {% empty %}
 
                     <tr>
-                        <td colspan="8" class="vacio">
+                        <td
+                            colspan="{% if perms.pedidos.change_pedido or perms.pedidos.delete_pedido %}8{% else %}7{% endif %}"
+                            class="vacio"
+                        >
                             No hay pedidos registrados.
                         </td>
                     </tr>
@@ -221,55 +255,62 @@
 
 </div>
 
-<!-- Modal de eliminación -->
+{% if perms.pedidos.delete_pedido %}
 
-<div id="modalEliminar" class="modal">
+    <!-- Modal de eliminación -->
 
-    <div class="modal-contenido">
+    <div id="modalEliminar" class="modal">
 
-        <h3>Eliminar pedido</h3>
+        <div class="modal-contenido">
 
-        <p>¿Estás segura de que deseas eliminar este pedido?</p>
+            <h3>Eliminar pedido</h3>
 
-        <form id="formularioEliminar" method="POST">
+            <p>¿Estás segura de que deseas eliminar este pedido?</p>
 
-            {% csrf_token %}
+            <form id="formularioEliminar" method="POST">
 
-            <div class="acciones-formulario">
+                {% csrf_token %}
 
-                <button type="button" class="boton"
-                        onclick="cerrarModal()">
-                    Cancelar
-                </button>
+                <div class="acciones-formulario">
 
-                <button type="submit" class="boton">
-                    Eliminar
-                </button>
+                    <button
+                        type="button"
+                        class="boton"
+                        onclick="cerrarModal()"
+                    >
+                        Cancelar
+                    </button>
 
-            </div>
+                    <button type="submit" class="boton">
+                        Eliminar
+                    </button>
 
-        </form>
+                </div>
+
+            </form>
+
+        </div>
 
     </div>
 
-</div>
+    <script>
 
-<script>
+        function abrirModal(id) {
 
-    function abrirModal(id) {
+            const modal = document.getElementById('modalEliminar');
+            const formulario = document.getElementById('formularioEliminar');
 
-        const modal = document.getElementById('modalEliminar');
-        const formulario = document.getElementById('formularioEliminar');
+            formulario.action = `/pedidos/eliminar/${id}/`;
 
-        formulario.action = `/pedidos/eliminar/${id}/`;
+            modal.style.display = 'flex';
+        }
 
-        modal.style.display = 'flex';
-    }
+        function cerrarModal() {
+            document.getElementById('modalEliminar').style.display = 'none';
+        }
 
-    function cerrarModal() {
-        document.getElementById('modalEliminar').style.display = 'none';
-    }
+    </script>
 
-</script>
+{% endif %}
 
 {% endblock %}

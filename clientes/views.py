@@ -1,7 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.contrib import messages
 from django.db.models import Q
 from django.db.models.deletion import ProtectedError
@@ -11,6 +11,7 @@ from .forms import ClienteForm
 
 
 @login_required
+@permission_required("clientes.view_cliente", raise_exception=True)
 def lista_clientes(request):
     busqueda = request.GET.get("q", "").strip()
 
@@ -37,6 +38,7 @@ def lista_clientes(request):
 
 
 @login_required
+@permission_required("clientes.add_cliente", raise_exception=True)
 def registrar_cliente(request):
     if request.method == "POST":
         form = ClienteForm(request.POST)
@@ -60,6 +62,7 @@ def registrar_cliente(request):
 
 
 @login_required
+@permission_required("clientes.change_cliente", raise_exception=True)
 def editar_cliente(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk)
 
@@ -85,6 +88,7 @@ def editar_cliente(request, pk):
 
 
 @login_required
+@permission_required("clientes.delete_cliente", raise_exception=True)
 @require_POST
 def eliminar_cliente(request, pk):
     cliente = get_object_or_404(Cliente, pk=pk)

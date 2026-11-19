@@ -1,0 +1,93 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}Gestión de usuarios{% endblock %}
+
+{% block migas %}
+    Gestión de usuarios
+{% endblock %}
+
+{% block contenido %}
+
+<div class="contenido">
+
+    <div class="encabezado">
+        <h2>Gestión de usuarios</h2>
+
+        <a href="{% url 'registrar_usuario' %}" class="boton-principal">
+            Registrar usuario
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="mensaje {{ message.tags }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <div class="tabla-contenedor">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Nombre y apellido</th>
+                    <th>Correo electrónico</th>
+                    <th>Rol</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for usuario in usuarios %}
+                    <tr>
+                        <td>{{ usuario.username }}</td>
+
+                        <td>
+                            {{ usuario.first_name }} {{ usuario.last_name }}
+                        </td>
+
+                        <td>{{ usuario.email|default:"-" }}</td>
+
+                        <td>
+                            {% for grupo in usuario.groups.all %}
+                                {{ grupo.name }}
+                            {% empty %}
+                                Sin rol asignado
+                            {% endfor %}
+                        </td>
+
+                        <td>
+                            {% if usuario.is_active %}
+                                <span class="estado-activo">Activo</span>
+                            {% else %}
+                                <span class="estado-inactivo">Inactivo</span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <a href="{% url 'editar_usuario' usuario.pk %}"
+                               class="boton-editar">
+                                Editar
+                            </a>
+                        </td>
+                    </tr>
+
+                {% empty %}
+                    <tr>
+                        <td colspan="6">
+                            No hay usuarios registrados.
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+
+</div>
+
+{% endblock %}

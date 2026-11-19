@@ -12,7 +12,11 @@ from repuestos.models import Repuesto
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
+from django.contrib.auth.decorators import login_required, permission_required
 
+
+@login_required
+@permission_required("pedidos.view_pedido", raise_exception=True)
 def lista_pedidos(request):
     busqueda = request.GET.get("q", "").strip()
     estado = request.GET.get("estado", "").strip()
@@ -171,6 +175,8 @@ def datos_formulario(pedido=None, formulario=None):
     }
 
 
+@login_required
+@permission_required("pedidos.add_pedido", raise_exception=True)
 def registrar_pedido(request):
 
     if request.method == "POST":
@@ -204,6 +210,8 @@ def registrar_pedido(request):
     )
 
 
+@login_required
+@permission_required("pedidos.change_pedido", raise_exception=True)
 def editar_pedido(request, pk):
 
     pedido = get_object_or_404(Pedido, pk=pk)
@@ -242,6 +250,9 @@ def editar_pedido(request, pk):
     )
 
 
+@login_required
+@permission_required("pedidos.delete_pedido", raise_exception=True)
+@require_POST
 def eliminar_pedido(request, pk):
 
     pedido = get_object_or_404(Pedido, pk=pk)
@@ -345,6 +356,8 @@ def cambiar_estado_pedido(pedido_id, nuevo_estado):
         return pedido
 
 
+@login_required
+@permission_required("pedidos.change_pedido", raise_exception=True)
 @require_POST
 def avanzar_estado_pedido(request, pk):
 
@@ -375,6 +388,8 @@ def avanzar_estado_pedido(request, pk):
     return redirect("lista_pedidos")
 
 
+@login_required
+@permission_required("pedidos.change_pedido", raise_exception=True)
 @require_POST
 def actualizar_estado_pedido(request, pk):
 

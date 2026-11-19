@@ -14,9 +14,11 @@
     <div class="encabezado">
         <h2>Gestión de reparaciones</h2>
 
-        <a href="{% url 'registrar_reparacion' %}" class="boton nuevo">
-            + Nueva reparación
-        </a>
+        {% if perms.reparaciones.add_reparacion %}
+            <a href="{% url 'registrar_reparacion' %}" class="boton nuevo">
+                + Nueva reparación
+            </a>
+        {% endif %}
     </div>
 
     <form method="GET" class="filtros-reparaciones">
@@ -50,8 +52,10 @@
         </button>
 
         {% if busqueda or estado_seleccionado %}
-            <a href="{% url 'lista_reparaciones' %}"
-               class="boton-limpiar-reparacion">
+            <a
+                href="{% url 'lista_reparaciones' %}"
+                class="boton-limpiar-reparacion"
+            >
                 Limpiar
             </a>
         {% endif %}
@@ -71,7 +75,10 @@
                     <th>Servicios</th>
                     <th>Estado</th>
                     <th>Fecha de finalización</th>
-                    <th>Acciones</th>
+
+                    {% if perms.reparaciones.change_reparacion or perms.reparaciones.delete_reparacion or perms.turnos.add_turno %}
+                        <th>Acciones</th>
+                    {% endif %}
                 </tr>
             </thead>
 
@@ -122,50 +129,69 @@
                             {% endif %}
                         </td>
 
-                        <td>
-                            <div class="acciones-tabla">
+                        {% if perms.reparaciones.change_reparacion or perms.reparaciones.delete_reparacion or perms.turnos.add_turno %}
 
-                                {% if reparacion.estado == 'Pendiente' %}
+                            <td>
+                                <div class="acciones-tabla">
 
-                                    {% if reparacion.turno %}
-                                        <form
-                                            method="POST"
-                                            action="{% url 'ingresar_reparacion' reparacion.id_reparacion %}">
-                                            {% csrf_token %}
-                                            <button type="submit" class="boton nuevo">
-                                                Ingreso
-                                            </button>
-                                        </form>
-                                    {% else %}
+                                    {% if perms.reparaciones.change_reparacion %}
+
+                                        {% if reparacion.estado == 'Pendiente' %}
+
+                                            {% if reparacion.turno %}
+                                                <form
+                                                    method="POST"
+                                                    action="{% url 'ingresar_reparacion' reparacion.id_reparacion %}"
+                                                >
+                                                    {% csrf_token %}
+
+                                                    <button type="submit" class="boton nuevo">
+                                                        Ingreso
+                                                    </button>
+                                                </form>
+                                            {% elif perms.turnos.add_turno %}
+                                                <a
+                                                    href="{% url 'registrar_turno' %}?reparacion={{ reparacion.id_reparacion }}"
+                                                    class="boton nuevo"
+                                                >
+                                                    Asignar turno
+                                                </a>
+                                            {% endif %}
+
+                                        {% endif %}
+
                                         <a
-                                            href="{% url 'registrar_turno' %}?reparacion={{ reparacion.id_reparacion }}"
-                                            class="boton nuevo">
-                                            Asignar turno
+                                            href="{% url 'editar_reparacion' reparacion.id_reparacion %}"
+                                            class="boton editar"
+                                        >
+                                            Editar
                                         </a>
+
                                     {% endif %}
 
-                                {% endif %}
+                                    {% if perms.reparaciones.delete_reparacion %}
+                                        <button
+                                            type="button"
+                                            class="boton eliminar"
+                                            onclick="abrirModal('{{ reparacion.id_reparacion }}')"
+                                        >
+                                            Eliminar
+                                        </button>
+                                    {% endif %}
 
-                                <a
-                                    href="{% url 'editar_reparacion' reparacion.id_reparacion %}"
-                                    class="boton editar">
-                                    Editar
-                                </a>
+                                </div>
+                            </td>
 
-                                <button
-                                    type="button"
-                                    class="boton eliminar"
-                                    onclick="abrirModal('{{ reparacion.id_reparacion }}')">
-                                    Eliminar
-                                </button>
+                        {% endif %}
 
-                            </div>
-                        </td>
                     </tr>
 
                 {% empty %}
                     <tr>
-                        <td colspan="9" class="vacio">
+                        <td
+                            colspan="{% if perms.reparaciones.change_reparacion or perms.reparaciones.delete_reparacion or perms.turnos.add_turno %}9{% else %}8{% endif %}"
+                            class="vacio"
+                        >
                             No se encontraron reparaciones registradas.
                         </td>
                     </tr>
@@ -179,8 +205,10 @@
         <div class="paginacion">
 
             {% if pagina.has_previous %}
-                <a href="?q={{ busqueda|urlencode }}&estado={{ estado_seleccionado|urlencode }}&page={{ pagina.previous_page_number }}"
-                   class="pagina">
+                <a
+                    href="?q={{ busqueda|urlencode }}&estado={{ estado_seleccionado|urlencode }}&page={{ pagina.previous_page_number }}"
+                    class="pagina"
+                >
                     Anterior
                 </a>
             {% endif %}
@@ -190,8 +218,10 @@
             </span>
 
             {% if pagina.has_next %}
-                <a href="?q={{ busqueda|urlencode }}&estado={{ estado_seleccionado|urlencode }}&page={{ pagina.next_page_number }}"
-                   class="pagina">
+                <a
+                    href="?q={{ busqueda|urlencode }}&estado={{ estado_seleccionado|urlencode }}&page={{ pagina.next_page_number }}"
+                    class="pagina"
+                >
                     Siguiente
                 </a>
             {% endif %}
@@ -201,52 +231,62 @@
 
 </div>
 
-<!-- Modal para eliminar -->
-<div id="modalEliminar" class="modal">
-    <div class="modal-contenido">
+{% if perms.reparaciones.delete_reparacion %}
 
-        <h3>Eliminar reparación</h3>
+    <!-- Modal para eliminar -->
 
-        <p>¿Estás segura de que deseas eliminar esta reparación?</p>
+    <div id="modalEliminar" class="modal">
+        <div class="modal-contenido">
 
-        <div class="acciones-formulario">
+            <h3>Eliminar reparación</h3>
 
-            <button type="button" class="boton" onclick="cerrarModal()">
-                Cancelar
-            </button>
+            <p>¿Estás segura de que deseas eliminar esta reparación?</p>
 
-            <form id="formEliminar" method="POST">
-                {% csrf_token %}
-                <button type="submit" class="boton eliminar">
-                    Eliminar
+            <div class="acciones-formulario">
+
+                <button
+                    type="button"
+                    class="boton"
+                    onclick="cerrarModal()"
+                >
+                    Cancelar
                 </button>
-            </form>
+
+                <form id="formEliminar" method="POST">
+                    {% csrf_token %}
+
+                    <button type="submit" class="boton eliminar">
+                        Eliminar
+                    </button>
+                </form>
+
+            </div>
 
         </div>
-
     </div>
-</div>
 
-<script>
-    function abrirModal(id) {
-        const modal = document.getElementById('modalEliminar');
-        const formulario = document.getElementById('formEliminar');
+    <script>
+        function abrirModal(id) {
+            const modal = document.getElementById('modalEliminar');
+            const formulario = document.getElementById('formEliminar');
 
-        formulario.action = `/reparaciones/eliminar/${id}/`;
-        modal.style.display = 'flex';
-    }
-
-    function cerrarModal() {
-        document.getElementById('modalEliminar').style.display = 'none';
-    }
-
-    window.addEventListener('click', function(event) {
-        const modal = document.getElementById('modalEliminar');
-
-        if (event.target === modal) {
-            cerrarModal();
+            formulario.action = `/reparaciones/eliminar/${id}/`;
+            modal.style.display = 'flex';
         }
-    });
-</script>
+
+        function cerrarModal() {
+            document.getElementById('modalEliminar').style.display = 'none';
+        }
+
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('modalEliminar');
+
+            if (event.target === modal) {
+                cerrarModal();
+            }
+        });
+    </script>
+
+{% endif %}
 
 {% endblock %}

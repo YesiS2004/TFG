@@ -1,9 +1,12 @@
+
 {% extends 'base.html' %}
 
 {% block titulo %}Servicios{% endblock %}
+
 {% block migas %}
     <span>Servicios</span>
 {% endblock %}
+
 {% block contenido %}
 
 <main class="contenido">
@@ -16,9 +19,11 @@
                 Volver al menú principal
             </a>
 
-            <a href="{% url 'registrar_servicio' %}" class="boton nuevo">
-                + Registrar servicio
-            </a>
+            {% if perms.servicios.add_servicio %}
+                <a href="{% url 'registrar_servicio' %}" class="boton nuevo">
+                    + Registrar servicio
+                </a>
+            {% endif %}
         </div>
     </div>
 
@@ -47,8 +52,14 @@
                         <th>Descripción</th>
                         <th>Duración aproximada</th>
                         <th>Costo</th>
-                        <th>Editar</th>
-                        <th>Eliminar</th>
+
+                        {% if perms.servicios.change_servicio %}
+                            <th>Editar</th>
+                        {% endif %}
+
+                        {% if perms.servicios.delete_servicio %}
+                            <th>Eliminar</th>
+                        {% endif %}
                     </tr>
                 </thead>
 
@@ -69,21 +80,25 @@
 
                             <td>Gs. {{ servicio.costo_formateado }}</td>
 
-                            <td>
-                                <a href="{% url 'editar_servicio' servicio.pk %}"
-                                   class="boton editar">
-                                    Editar
-                                </a>
-                            </td>
+                            {% if perms.servicios.change_servicio %}
+                                <td>
+                                    <a href="{% url 'editar_servicio' servicio.pk %}"
+                                       class="boton editar">
+                                        Editar
+                                    </a>
+                                </td>
+                            {% endif %}
 
-                            <td>
-                                <button type="button"
-                                        class="boton eliminar"
-                                        data-url="{% url 'eliminar_servicio' servicio.pk %}"
-                                        onclick="abrirConfirmacion(this)">
-                                    Eliminar
-                                </button>
-                            </td>
+                            {% if perms.servicios.delete_servicio %}
+                                <td>
+                                    <button type="button"
+                                            class="boton eliminar"
+                                            data-url="{% url 'eliminar_servicio' servicio.pk %}"
+                                            onclick="abrirConfirmacion(this)">
+                                        Eliminar
+                                    </button>
+                                </td>
+                            {% endif %}
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -141,69 +156,73 @@
             {% else %}
                 <p>Todavía no hay servicios registrados.</p>
 
-                <a href="{% url 'registrar_servicio' %}" class="boton nuevo">
-                    Registrar primer servicio
-                </a>
+                {% if perms.servicios.add_servicio %}
+                    <a href="{% url 'registrar_servicio' %}" class="boton nuevo">
+                        Registrar primer servicio
+                    </a>
+                {% endif %}
             {% endif %}
         </div>
     {% endif %}
 
 </main>
 
-<div id="modal-eliminar" class="modal">
-    <div class="modal-contenido">
-        <div class="modal-icono">!</div>
+{% if perms.servicios.delete_servicio %}
+    <div id="modal-eliminar" class="modal">
+        <div class="modal-contenido">
+            <div class="modal-icono">!</div>
 
-        <h2>¿Eliminar servicio?</h2>
+            <h2>¿Eliminar servicio?</h2>
 
-        <p>
-            Esta acción eliminará el registro del servicio. ¿Deseas continuar?
-        </p>
+            <p>
+                Esta acción eliminará el registro del servicio. ¿Deseas continuar?
+            </p>
 
-        <form method="POST" id="form-confirmar-eliminacion">
-            {% csrf_token %}
+            <form method="POST" id="form-confirmar-eliminacion">
+                {% csrf_token %}
 
-            <div class="modal-acciones">
-                <button type="button" class="boton cancelar"
-                        onclick="cerrarConfirmacion()">
-                    Cancelar
-                </button>
+                <div class="modal-acciones">
+                    <button type="button" class="boton cancelar"
+                            onclick="cerrarConfirmacion()">
+                        Cancelar
+                    </button>
 
-                <button type="submit" class="boton eliminar">
-                    Eliminar
-                </button>
-            </div>
-        </form>
+                    <button type="submit" class="boton eliminar">
+                        Eliminar
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
 
-<script>
-    const modalEliminar = document.getElementById('modal-eliminar');
-    const formularioEliminar = document.getElementById(
-        'form-confirmar-eliminacion'
-    );
+    <script>
+        const modalEliminar = document.getElementById('modal-eliminar');
+        const formularioEliminar = document.getElementById(
+            'form-confirmar-eliminacion'
+        );
 
-    function abrirConfirmacion(boton) {
-        formularioEliminar.action = boton.dataset.url;
-        modalEliminar.style.display = 'flex';
-    }
-
-    function cerrarConfirmacion() {
-        modalEliminar.style.display = 'none';
-        formularioEliminar.action = '';
-    }
-
-    modalEliminar.addEventListener('click', function(evento) {
-        if (evento.target === modalEliminar) {
-            cerrarConfirmacion();
+        function abrirConfirmacion(boton) {
+            formularioEliminar.action = boton.dataset.url;
+            modalEliminar.style.display = 'flex';
         }
-    });
 
-    document.addEventListener('keydown', function(evento) {
-        if (evento.key === 'Escape') {
-            cerrarConfirmacion();
+        function cerrarConfirmacion() {
+            modalEliminar.style.display = 'none';
+            formularioEliminar.action = '';
         }
-    });
-</script>
+
+        modalEliminar.addEventListener('click', function(evento) {
+            if (evento.target === modalEliminar) {
+                cerrarConfirmacion();
+            }
+        });
+
+        document.addEventListener('keydown', function(evento) {
+            if (evento.key === 'Escape') {
+                cerrarConfirmacion();
+            }
+        });
+    </script>
+{% endif %}
 
 {% endblock %}

@@ -24,7 +24,11 @@ from caracteristicas_vehiculos.models import Modelo, Color
 
 from presupuestos.models import Presupuesto, DetallePresupuesto
 
+from django.contrib.auth.decorators import login_required, permission_required
 
+
+@login_required
+@permission_required("reparaciones.view_reparacion", raise_exception=True)
 def lista_reparaciones(request):
     busqueda = request.GET.get("q", "").strip()
     estado = request.GET.get("estado", "").strip()
@@ -339,6 +343,8 @@ def datos_formulario(reparacion=None, formulario=None):
     }
 
 
+@login_required
+@permission_required("reparaciones.add_reparacion", raise_exception=True)
 def registrar_reparacion(request):
 
     if request.method == "POST":
@@ -370,6 +376,8 @@ def registrar_reparacion(request):
     )
 
 
+@login_required
+@permission_required("reparaciones.change_reparacion", raise_exception=True)
 def editar_reparacion(request, pk):
 
     reparacion = get_object_or_404(Reparacion, pk=pk)
@@ -407,6 +415,9 @@ def editar_reparacion(request, pk):
     )
 
 
+@login_required
+@permission_required("reparaciones.delete_reparacion", raise_exception=True)
+@require_POST
 def eliminar_reparacion(request, pk):
 
     reparacion = get_object_or_404(Reparacion, pk=pk)
@@ -443,6 +454,8 @@ def eliminar_reparacion(request, pk):
     return redirect("lista_reparaciones")
 
 
+@login_required
+@permission_required("reparaciones.change_reparacion", raise_exception=True)
 @require_POST
 def ingresar_reparacion(request, pk):
 
@@ -472,6 +485,8 @@ def ingresar_reparacion(request, pk):
     return redirect("lista_reparaciones")
 
 
+@login_required
+@permission_required("vehiculos.view_vehiculo", raise_exception=True)
 @require_GET
 def buscar_cliente(request):
 
@@ -504,6 +519,8 @@ def buscar_cliente(request):
     )
 
 
+@login_required
+@permission_required("clientes.view_cliente", raise_exception=True)
 @require_GET
 def buscar_vehiculo(request):
 
@@ -547,6 +564,8 @@ def buscar_vehiculo(request):
     )
 
 
+@login_required
+@permission_required("clientes.add_cliente", raise_exception=True)
 @require_POST
 def crear_cliente_rapido(request):
 
@@ -578,6 +597,8 @@ def crear_cliente_rapido(request):
     )
 
 
+@login_required
+@permission_required("vehiculos.add_vehiculo", raise_exception=True)
 @require_POST
 def crear_vehiculo_rapido(request):
 

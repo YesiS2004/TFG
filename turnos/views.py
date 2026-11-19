@@ -11,8 +11,12 @@ from .forms import TurnoForm
 from reparaciones.models import Reparacion
 from vehiculos.models import Vehiculo
 from caracteristicas_vehiculos.models import Modelo, Color
+from django.contrib.auth.decorators import login_required, permission_required
+from django.views.decorators.http import require_POST
 
 
+@login_required
+@permission_required("turnos.view_turno", raise_exception=True)
 def lista_turnos(request):
     busqueda = request.GET.get("q", "").strip()
 
@@ -43,6 +47,8 @@ def lista_turnos(request):
     )
 
 
+@login_required
+@permission_required("turnos.add_turno", raise_exception=True)
 def registrar_turno(request):
     reparacion_id = request.GET.get("reparacion")
     reparacion_preseleccionada = None
@@ -107,6 +113,8 @@ def registrar_turno(request):
     )
 
 
+@login_required
+@permission_required("turnos.change_turno", raise_exception=True)
 def editar_turno(request, pk):
     turno = get_object_or_404(Turno, pk=pk)
 
@@ -142,6 +150,9 @@ def editar_turno(request, pk):
     )
 
 
+@login_required
+@permission_required("turnos.delete_turno", raise_exception=True)
+@require_POST
 def eliminar_turno(request, pk):
     turno = get_object_or_404(Turno, pk=pk)
 
@@ -152,6 +163,9 @@ def eliminar_turno(request, pk):
     return redirect("lista_turnos")
 
 
+@login_required
+@permission_required("reparaciones.add_reparacion", raise_exception=True)
+@require_POST
 def crear_reparacion_desde_turno(request, pk):
     if request.method != "POST":
         return redirect("lista_turnos")
@@ -192,6 +206,8 @@ def crear_reparacion_desde_turno(request, pk):
     return redirect("lista_turnos")
 
 
+@login_required
+@permission_required("reparaciones.view_reparacion", raise_exception=True)
 @require_GET
 def buscar_reparaciones_vehiculo(request):
     cliente_id = request.GET.get("cliente_id", "").strip()

@@ -1,9 +1,12 @@
+
 {% extends 'base.html' %}
 
 {% block titulo %}Proveedores{% endblock %}
+
 {% block migas %}
     <span>Proveedores</span>
 {% endblock %}
+
 {% block contenido %}
 
 <main class="contenido">
@@ -15,29 +18,37 @@
             <a href="{% url 'home' %}" class="boton menu">
                 Volver al menú principal
             </a>
-            <a href="{% url 'registrar_proveedor' %}" class="boton nuevo">
-                + Registrar proveedor
-            </a>
+
+            {% if perms.proveedores.add_proveedor %}
+                <a href="{% url 'registrar_proveedor' %}" class="boton nuevo">
+                    + Registrar proveedor
+                </a>
+            {% endif %}
         </div>
     </div>
 
-    <form method="GET" action="{% url 'lista_proveedores' %}"
-          class="busqueda-clientes">
+    <form method="GET" action="{% url 'lista_proveedores' %}" class="busqueda-clientes">
         <div class="busqueda-campo">
-            <input type="search" name="q" value="{{ busqueda }}"
-                   placeholder="Buscar por documento, nombre o apellido..."
-                   aria-label="Buscar proveedores">
+            <input
+                type="search"
+                name="q"
+                value="{{ busqueda }}"
+                placeholder="Buscar por documento, nombre o apellido..."
+                aria-label="Buscar proveedores"
+            >
 
             <button type="submit" class="boton nuevo">Buscar</button>
 
             {% if busqueda %}
-                <a href="{% url 'lista_proveedores' %}"
-                   class="boton menu">Limpiar</a>
+                <a href="{% url 'lista_proveedores' %}" class="boton menu">
+                    Limpiar
+                </a>
             {% endif %}
         </div>
     </form>
 
     {% if pagina.object_list %}
+
         <div class="tabla-contenedor">
             <table>
                 <thead>
@@ -47,8 +58,14 @@
                         <th>Documento</th>
                         <th>Teléfono</th>
                         <th>Correo electrónico</th>
-                        <th>Editar</th>
-                        <th>Eliminar</th>
+
+                        {% if perms.proveedores.change_proveedor %}
+                            <th>Editar</th>
+                        {% endif %}
+
+                        {% if perms.proveedores.delete_proveedor %}
+                            <th>Eliminar</th>
+                        {% endif %}
                     </tr>
                 </thead>
 
@@ -60,18 +77,30 @@
                             <td>{{ proveedor.documento }}</td>
                             <td>{{ proveedor.telefono }}</td>
                             <td>{{ proveedor.email }}</td>
-                            <td>
-                                <a href="{% url 'editar_proveedor' proveedor.pk %}"
-                                   class="boton editar">Editar</a>
-                            </td>
-                            <td>
-                                <button type="button"
+
+                            {% if perms.proveedores.change_proveedor %}
+                                <td>
+                                    <a
+                                        href="{% url 'editar_proveedor' proveedor.pk %}"
+                                        class="boton editar"
+                                    >
+                                        Editar
+                                    </a>
+                                </td>
+                            {% endif %}
+
+                            {% if perms.proveedores.delete_proveedor %}
+                                <td>
+                                    <button
+                                        type="button"
                                         class="boton eliminar"
                                         data-url="{% url 'eliminar_proveedor' proveedor.pk %}"
-                                        onclick="abrirConfirmacion(this)">
-                                    Eliminar
-                                </button>
-                            </td>
+                                        onclick="abrirConfirmacion(this)"
+                                    >
+                                        Eliminar
+                                    </button>
+                                </td>
+                            {% endif %}
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -80,10 +109,8 @@
 
         <div class="paginacion">
             {% if pagina.has_previous %}
-                <a class="pagina"
-                   href="?q={{ busqueda|urlencode }}&page=1">Primera</a>
-                <a class="pagina"
-                   href="?q={{ busqueda|urlencode }}&page={{ pagina.previous_page_number }}">Anterior</a>
+                <a class="pagina" href="?q={{ busqueda|urlencode }}&page=1">Primera</a>
+                <a class="pagina" href="?q={{ busqueda|urlencode }}&page={{ pagina.previous_page_number }}">Anterior</a>
             {% else %}
                 <span class="pagina deshabilitada">Primera</span>
                 <span class="pagina deshabilitada">Anterior</span>
@@ -93,16 +120,13 @@
                 {% if numero == pagina.number %}
                     <span class="pagina activa">{{ numero }}</span>
                 {% else %}
-                    <a class="pagina"
-                       href="?q={{ busqueda|urlencode }}&page={{ numero }}">{{ numero }}</a>
+                    <a class="pagina" href="?q={{ busqueda|urlencode }}&page={{ numero }}">{{ numero }}</a>
                 {% endif %}
             {% endfor %}
 
             {% if pagina.has_next %}
-                <a class="pagina"
-                   href="?q={{ busqueda|urlencode }}&page={{ pagina.next_page_number }}">Siguiente</a>
-                <a class="pagina"
-                   href="?q={{ busqueda|urlencode }}&page={{ pagina.paginator.num_pages }}">Última</a>
+                <a class="pagina" href="?q={{ busqueda|urlencode }}&page={{ pagina.next_page_number }}">Siguiente</a>
+                <a class="pagina" href="?q={{ busqueda|urlencode }}&page={{ pagina.paginator.num_pages }}">Última</a>
             {% else %}
                 <span class="pagina deshabilitada">Siguiente</span>
                 <span class="pagina deshabilitada">Última</span>
@@ -115,66 +139,85 @@
         </p>
 
     {% else %}
+
         <div class="vacio">
             {% if busqueda %}
                 <p>No se encontraron proveedores con esos datos.</p>
-                <a href="{% url 'lista_proveedores' %}"
-                   class="boton menu">Ver todos los proveedores</a>
+                <a href="{% url 'lista_proveedores' %}" class="boton menu">
+                    Ver todos los proveedores
+                </a>
             {% else %}
                 <p>Todavía no hay proveedores registrados.</p>
-                <a href="{% url 'registrar_proveedor' %}"
-                   class="boton nuevo">Registrar primer proveedor</a>
+
+                {% if perms.proveedores.add_proveedor %}
+                    <a href="{% url 'registrar_proveedor' %}" class="boton nuevo">
+                        Registrar primer proveedor
+                    </a>
+                {% endif %}
             {% endif %}
         </div>
+
     {% endif %}
 
 </main>
 
-<div id="modal-eliminar" class="modal">
-    <div class="modal-contenido">
-        <div class="modal-icono">!</div>
-        <h2>¿Eliminar proveedor?</h2>
-        <p>Esta acción eliminará el registro del proveedor. ¿Deseas continuar?</p>
+{% if perms.proveedores.delete_proveedor %}
 
-        <form method="POST" id="form-confirmar-eliminacion">
-            {% csrf_token %}
+    <div id="modal-eliminar" class="modal">
+        <div class="modal-contenido">
+            <div class="modal-icono">!</div>
+            <h2>¿Eliminar proveedor?</h2>
+            <p>Esta acción eliminará el registro del proveedor. ¿Deseas continuar?</p>
 
-            <div class="modal-acciones">
-                <button type="button" class="boton cancelar"
-                        onclick="cerrarConfirmacion()">Cancelar</button>
-                <button type="submit" class="boton eliminar">Eliminar</button>
-            </div>
-        </form>
+            <form method="POST" id="form-confirmar-eliminacion">
+                {% csrf_token %}
+
+                <div class="modal-acciones">
+                    <button
+                        type="button"
+                        class="boton cancelar"
+                        onclick="cerrarConfirmacion()"
+                    >
+                        Cancelar
+                    </button>
+
+                    <button type="submit" class="boton eliminar">
+                        Eliminar
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-</div>
 
-<script>
-    const modalEliminar = document.getElementById('modal-eliminar');
-    const formularioEliminar = document.getElementById(
-        'form-confirmar-eliminacion'
-    );
+    <script>
+        const modalEliminar = document.getElementById('modal-eliminar');
+        const formularioEliminar = document.getElementById(
+            'form-confirmar-eliminacion'
+        );
 
-    function abrirConfirmacion(boton) {
-        formularioEliminar.action = boton.dataset.url;
-        modalEliminar.style.display = 'flex';
-    }
-
-    function cerrarConfirmacion() {
-        modalEliminar.style.display = 'none';
-        formularioEliminar.action = '';
-    }
-
-    modalEliminar.addEventListener('click', function(evento) {
-        if (evento.target === modalEliminar) {
-            cerrarConfirmacion();
+        function abrirConfirmacion(boton) {
+            formularioEliminar.action = boton.dataset.url;
+            modalEliminar.style.display = 'flex';
         }
-    });
 
-    document.addEventListener('keydown', function(evento) {
-        if (evento.key === 'Escape') {
-            cerrarConfirmacion();
+        function cerrarConfirmacion() {
+            modalEliminar.style.display = 'none';
+            formularioEliminar.action = '';
         }
-    });
-</script>
+
+        modalEliminar.addEventListener('click', function(evento) {
+            if (evento.target === modalEliminar) {
+                cerrarConfirmacion();
+            }
+        });
+
+        document.addEventListener('keydown', function(evento) {
+            if (evento.key === 'Escape') {
+                cerrarConfirmacion();
+            }
+        });
+    </script>
+
+{% endif %}
 
 {% endblock %}

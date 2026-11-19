@@ -3,7 +3,7 @@ from io import BytesIO
 from xml.sax.saxutils import escape
 
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
+from django.contrib.auth.decorators import login_required, permission_required
 from django.db import transaction
 from django.db.models import Q
 from django.http import HttpResponse, JsonResponse
@@ -327,6 +327,7 @@ def guardar_detalles(presupuesto, reparacion, servicios_data, repuestos_data):
 
 
 @login_required
+@permission_required("clientes.view_cliente", raise_exception=True)
 def buscar_clientes(request):
     """Busca clientes por nombre, apellido o documento."""
 
@@ -354,6 +355,7 @@ def buscar_clientes(request):
 
 
 @login_required
+@permission_required("vehiculos.view_vehiculo", raise_exception=True)
 def buscar_vehiculos(request):
     """Busca vehículos de un cliente por matrícula o modelo."""
 
@@ -393,6 +395,7 @@ def buscar_vehiculos(request):
 
 
 @login_required
+@permission_required("presupuestos.view_presupuesto", raise_exception=True)
 def lista_presupuestos(request):
     presupuestos = Presupuesto.objects.select_related(
         "reparacion__vehiculo__cliente",
@@ -409,6 +412,7 @@ def lista_presupuestos(request):
 
 
 @login_required
+@permission_required("presupuestos.add_presupuesto", raise_exception=True)
 def registrar_presupuesto(request):
     if request.method == "POST":
         form = PresupuestoForm(request.POST)
@@ -470,6 +474,7 @@ def registrar_presupuesto(request):
 
 
 @login_required
+@permission_required("presupuestos.change_presupuesto", raise_exception=True)
 def editar_presupuesto(request, pk):
     presupuesto = get_object_or_404(Presupuesto, pk=pk)
 
@@ -544,6 +549,8 @@ def editar_presupuesto(request, pk):
 
 
 @login_required
+@permission_required("presupuestos.delete_presupuesto", raise_exception=True)
+@require_POST
 def eliminar_presupuesto(request, pk):
     presupuesto = get_object_or_404(Presupuesto, pk=pk)
 
@@ -583,6 +590,7 @@ def descripcion_detalle(detalle):
 
 
 @login_required
+@permission_required("presupuestos.view_presupuesto", raise_exception=True)
 def imprimir_presupuesto(request, pk):
     presupuesto = get_object_or_404(
         Presupuesto.objects.select_related(
@@ -607,6 +615,7 @@ def imprimir_presupuesto(request, pk):
 
 
 @login_required
+@permission_required("presupuestos.view_presupuesto", raise_exception=True)
 def pdf_presupuesto(request, pk):
     presupuesto = get_object_or_404(
         Presupuesto.objects.select_related(
@@ -791,6 +800,7 @@ def pdf_presupuesto(request, pk):
 
 
 @login_required
+@permission_required("clientes.view_cliente", raise_exception=True)
 @require_GET
 def buscar_cliente_presupuesto(request):
     documento = request.GET.get("documento", "").strip()
@@ -826,6 +836,7 @@ def buscar_cliente_presupuesto(request):
 
 
 @login_required
+@permission_required("vehiculos.view_vehiculo", raise_exception=True)
 @require_GET
 def buscar_vehiculo_presupuesto(request):
     matricula = request.GET.get("matricula", "").strip().upper()
@@ -869,6 +880,7 @@ def buscar_vehiculo_presupuesto(request):
 
 
 @login_required
+@permission_required("clientes.add_cliente", raise_exception=True)
 @require_POST
 def crear_cliente_rapido_presupuesto(request):
     formulario = ClienteForm(request.POST)
@@ -900,6 +912,7 @@ def crear_cliente_rapido_presupuesto(request):
 
 
 @login_required
+@permission_required("vehiculos.add_vehiculo", raise_exception=True)
 @require_POST
 def crear_vehiculo_rapido_presupuesto(request):
     cliente_id = request.POST.get("cliente", "").strip()

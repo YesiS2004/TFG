@@ -1,9 +1,12 @@
+
 {% extends 'base.html' %}
 
 {% block titulo %}Modelos{% endblock %}
+
 {% block migas %}
     <span>Modelos</span>
 {% endblock %}
+
 {% block contenido %}
 <main class="contenido">
 
@@ -15,9 +18,11 @@
                 Volver al menú principal
             </a>
 
-            <a href="{% url 'registrar_modelo' %}" class="boton nuevo">
-                Registrar modelo
-            </a>
+            {% if perms.caracteristicas_vehiculos.add_modelo %}
+                <a href="{% url 'registrar_modelo' %}" class="boton nuevo">
+                    Registrar modelo
+                </a>
+            {% endif %}
         </div>
     </div>
 
@@ -48,7 +53,9 @@
                     <th>ID</th>
                     <th>Marca</th>
                     <th>Nombre del modelo</th>
-                    <th>Acciones</th>
+                    {% if perms.caracteristicas_vehiculos.change_modelo %}
+                        <th>Acciones</th>
+                    {% endif %}
                 </tr>
             </thead>
 
@@ -58,18 +65,24 @@
                         <td>{{ modelo.id_modelo }}</td>
                         <td>{{ modelo.marca.nombre_marca }}</td>
                         <td>{{ modelo.nombre_modelo }}</td>
-                        <td>
-                            <a
-                                href="{% url 'editar_modelo' modelo.id_modelo %}"
-                                class="boton editar"
-                            >
-                                Editar
-                            </a>
-                        </td>
+
+                        {% if perms.caracteristicas_vehiculos.change_modelo %}
+                            <td>
+                                <a
+                                    href="{% url 'editar_modelo' modelo.id_modelo %}"
+                                    class="boton editar"
+                                >
+                                    Editar
+                                </a>
+                            </td>
+                        {% endif %}
                     </tr>
                 {% empty %}
                     <tr>
-                        <td colspan="4" class="vacio">
+                        <td
+                            colspan="{% if perms.caracteristicas_vehiculos.change_modelo %}4{% else %}3{% endif %}"
+                            class="vacio"
+                        >
                             No se encontraron modelos registrados.
                         </td>
                     </tr>
@@ -81,15 +94,8 @@
     <div class="paginacion">
 
         {% if pagina.has_previous %}
-            <a
-                href="?q={{ busqueda|urlencode }}&page=1"
-                class="pagina"
-            >Primera</a>
-
-            <a
-                href="?q={{ busqueda|urlencode }}&page={{ pagina.previous_page_number }}"
-                class="pagina"
-            >Anterior</a>
+            <a href="?q={{ busqueda|urlencode }}&page=1" class="pagina">Primera</a>
+            <a href="?q={{ busqueda|urlencode }}&page={{ pagina.previous_page_number }}" class="pagina">Anterior</a>
         {% else %}
             <span class="pagina deshabilitada">Primera</span>
             <span class="pagina deshabilitada">Anterior</span>
@@ -99,23 +105,13 @@
             {% if numero == pagina.number %}
                 <span class="pagina activa">{{ numero }}</span>
             {% else %}
-                <a
-                    href="?q={{ busqueda|urlencode }}&page={{ numero }}"
-                    class="pagina"
-                >{{ numero }}</a>
+                <a href="?q={{ busqueda|urlencode }}&page={{ numero }}" class="pagina">{{ numero }}</a>
             {% endif %}
         {% endfor %}
 
         {% if pagina.has_next %}
-            <a
-                href="?q={{ busqueda|urlencode }}&page={{ pagina.next_page_number }}"
-                class="pagina"
-            >Siguiente</a>
-
-            <a
-                href="?q={{ busqueda|urlencode }}&page={{ pagina.paginator.num_pages }}"
-                class="pagina"
-            >Última</a>
+            <a href="?q={{ busqueda|urlencode }}&page={{ pagina.next_page_number }}" class="pagina">Siguiente</a>
+            <a href="?q={{ busqueda|urlencode }}&page={{ pagina.paginator.num_pages }}" class="pagina">Última</a>
         {% else %}
             <span class="pagina deshabilitada">Siguiente</span>
             <span class="pagina deshabilitada">Última</span>

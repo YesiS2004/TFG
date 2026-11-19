@@ -1,0 +1,94 @@
+
+{% extends 'base.html' %}
+
+{% block titulo %}
+    {% if usuario %}Editar usuario{% else %}Registrar usuario{% endif %}
+{% endblock %}
+
+{% block migas %}
+    Gestión de usuarios / {% if usuario %}Editar{% else %}Registrar{% endif %}
+{% endblock %}
+
+{% block contenido %}
+
+<div class="contenido">
+
+    <div class="encabezado">
+        <h2>
+            {% if usuario %}Editar usuario{% else %}Registrar usuario{% endif %}
+        </h2>
+    </div>
+
+    <form method="POST" class="formulario">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+            <div class="mensaje-error">
+                {{ form.non_field_errors }}
+            </div>
+        {% endif %}
+
+        <div class="campo-formulario">
+            <label for="{{ form.username.id_for_label }}">Nombre de usuario</label>
+            {{ form.username }}
+            {{ form.username.errors }}
+        </div>
+
+        <div class="campo-formulario">
+            <label for="{{ form.first_name.id_for_label }}">Nombre</label>
+            {{ form.first_name }}
+            {{ form.first_name.errors }}
+        </div>
+
+        <div class="campo-formulario">
+            <label for="{{ form.last_name.id_for_label }}">Apellido</label>
+            {{ form.last_name }}
+            {{ form.last_name.errors }}
+        </div>
+
+        <div class="campo-formulario">
+            <label for="{{ form.email.id_for_label }}">Correo electrónico</label>
+            {{ form.email }}
+            {{ form.email.errors }}
+        </div>
+
+        <div class="campo-formulario">
+            <label for="{{ form.contraseña.id_for_label }}">
+                Contraseña
+                {% if usuario %}
+                    (Dejar vacío para mantener la actual)
+                {% endif %}
+            </label>
+            {{ form.contraseña }}
+            {{ form.contraseña.errors }}
+        </div>
+
+        <div class="campo-formulario">
+            <label for="{{ form.rol.id_for_label }}">Rol</label>
+            {{ form.rol }}
+            {{ form.rol.errors }}
+        </div>
+
+        <div class="campo-formulario">
+            <label>
+                {{ form.is_active }}
+                Usuario activo
+            </label>
+            {{ form.is_active.errors }}
+        </div>
+
+        <div class="acciones-formulario">
+            <button type="submit" class="boton-principal">
+                {% if usuario %}Guardar cambios{% else %}Registrar usuario{% endif %}
+            </button>
+
+            <a href="{% url 'lista_usuarios' %}" class="boton-secundario">
+                Cancelar
+            </a>
+        </div>
+
+    </form>
+
+</div>
+
+{% endblock %}

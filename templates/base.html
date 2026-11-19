@@ -51,20 +51,26 @@
                         <span>Inicio / Calendario</span>
                     </a>
 
+                    {% if perms.clientes.view_cliente %}
                     <a href="{% url 'lista_clientes' %}" class="enlace-menu">
                         <span class="icono-menu">♙</span>
                         <span>Clientes</span>
                     </a>
+                    {% endif %}
 
+                    {% if perms.vehiculos.view_vehiculo %}
                     <a href="{% url 'lista_vehiculos' %}" class="enlace-menu">
                         <span class="icono-menu">▱</span>
                         <span>Vehículos</span>
                     </a>
+                    {% endif %}
 
+                    {% if perms.turnos.view_turno %}
                     <a href="{% url 'lista_turnos' %}" class="enlace-menu">
                         <span class="icono-menu">◷</span>
                         <span>Turnos</span>
                     </a>
+                    {% endif %}
 
                 </div>
             </details>
@@ -79,20 +85,26 @@
 
                 <div class="menu-enlaces">
 
+                    {% if perms.reparaciones.view_reparacion %}
                     <a href="{% url 'lista_reparaciones' %}" class="enlace-menu">
                         <span class="icono-menu">🔧</span>
                         <span>Reparaciones</span>
                     </a>
+                    {% endif %}
 
+                    {% if perms.servicios.view_servicio %}
                     <a href="{% url 'lista_servicios' %}" class="enlace-menu">
                         <span class="icono-menu">☷</span>
                         <span>Servicios</span>
                     </a>
+                    {% endif %}
 
+                    {% if perms.presupuestos.view_presupuesto %}
                     <a href="{% url 'lista_presupuestos' %}" class="enlace-menu">
                         <span class="icono-menu">▤</span>
                         <span>Presupuestos</span>
                     </a>
+                    {% endif %}
 
                 </div>
             </details>
@@ -107,20 +119,26 @@
 
                 <div class="menu-enlaces">
 
+                    {% if perms.repuestos.view_repuesto %}
                     <a href="{% url 'lista_repuestos' %}" class="enlace-menu">
                         <span class="icono-menu">◇</span>
                         <span>Repuestos</span>
                     </a>
+                    {% endif %}
 
+                    {% if perms.proveedores.view_proveedor %}
                     <a href="{% url 'lista_proveedores' %}" class="enlace-menu">
                         <span class="icono-menu">▣</span>
                         <span>Proveedores</span>
                     </a>
+                    {% endif %}
 
+                    {% if perms.pedidos.view_pedido %}
                     <a href="{% url 'lista_pedidos' %}" class="enlace-menu">
                         <span class="icono-menu">▤</span>
                         <span>Pedidos</span>
                     </a>
+                    {% endif %}
 
                 </div>
             </details>
@@ -135,15 +153,26 @@
 
                 <div class="menu-enlaces">
 
+                    {% if perms.auth.view_user %}
+                    <a href="{% url 'lista_usuarios' %}" class="enlace-menu">
+                        <span class="icono-menu">♙</span>
+                        <span>Gestión de usuarios</span>
+                    </a>
+                    {% endif %}
+
+                    {% if perms.caracteristicas_vehiculos.view_marca %}
                     <a href="{% url 'lista_marcas' %}" class="enlace-menu">
                         <span class="icono-menu">⚙</span>
                         <span>Marcas</span>
                     </a>
+                    {% endif %}
 
+                    {% if perms.caracteristicas_vehiculos.view_modelo %}
                     <a href="{% url 'lista_modelos' %}" class="enlace-menu">
                         <span class="icono-menu">⚙</span>
                         <span>Modelos</span>
                     </a>
+                    {% endif %}
 
                 </div>
             </details>

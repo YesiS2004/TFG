@@ -4,7 +4,7 @@
 {% block titulo %}Presupuestos{% endblock %}
 
 {% block migas %}
-<span>Inicio / Presupuestos</span>
+    <span>Inicio / Presupuestos</span>
 {% endblock %}
 
 {% block contenido %}
@@ -17,9 +17,11 @@
             <p>Administrá los presupuestos de las reparaciones.</p>
         </div>
 
-        <a href="{% url 'registrar_presupuesto' %}" class="boton">
-            + Nuevo presupuesto
-        </a>
+        {% if perms.presupuestos.add_presupuesto %}
+            <a href="{% url 'registrar_presupuesto' %}" class="boton">
+                + Nuevo presupuesto
+            </a>
+        {% endif %}
     </div>
 
     <div class="tabla-contenedor">
@@ -79,32 +81,44 @@
 
                     <td class="acciones">
 
-                        <a href="{% url 'editar_presupuesto' presupuesto.id_presupuesto %}"
-                           class="boton boton-editar">
-                            Editar
-                        </a>
+                        {% if perms.presupuestos.change_presupuesto %}
+                            <a
+                                href="{% url 'editar_presupuesto' presupuesto.id_presupuesto %}"
+                                class="boton boton-editar"
+                            >
+                                Editar
+                            </a>
+                        {% endif %}
 
-                        <a href="{% url 'imprimir_presupuesto' presupuesto.id_presupuesto %}"
-                           class="boton">
+                        <a
+                            href="{% url 'imprimir_presupuesto' presupuesto.id_presupuesto %}"
+                            class="boton"
+                        >
                             Imprimir
                         </a>
 
-                        <a href="{% url 'pdf_presupuesto' presupuesto.id_presupuesto %}"
-                           class="boton">
+                        <a
+                            href="{% url 'pdf_presupuesto' presupuesto.id_presupuesto %}"
+                            class="boton"
+                        >
                             PDF
                         </a>
 
-                        <form method="POST"
-                              action="{% url 'eliminar_presupuesto' presupuesto.id_presupuesto %}"
-                              class="formulario-eliminar">
+                        {% if perms.presupuestos.delete_presupuesto %}
+                            <form
+                                method="POST"
+                                action="{% url 'eliminar_presupuesto' presupuesto.id_presupuesto %}"
+                                class="formulario-eliminar"
+                            >
 
-                            {% csrf_token %}
+                                {% csrf_token %}
 
-                            <button type="submit" class="boton boton-eliminar">
-                                Eliminar
-                            </button>
+                                <button type="submit" class="boton boton-eliminar">
+                                    Eliminar
+                                </button>
 
-                        </form>
+                            </form>
+                        {% endif %}
 
                     </td>
 

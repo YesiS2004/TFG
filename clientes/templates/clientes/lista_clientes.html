@@ -1,9 +1,12 @@
+
 {% extends 'base.html' %}
 
 {% block titulo %}Clientes{% endblock %}
+
 {% block migas %}
     <a href="{% url 'lista_clientes' %}">Clientes</a>
 {% endblock %}
+
 {% block contenido %}
 
 <main class="contenido">
@@ -16,9 +19,11 @@
                 Volver al menú principal
             </a>
 
-            <a href="{% url 'registrar_cliente' %}" class="boton nuevo">
-                + Registrar cliente
-            </a>
+            {% if perms.clientes.add_cliente %}
+                <a href="{% url 'registrar_cliente' %}" class="boton nuevo">
+                    + Registrar cliente
+                </a>
+            {% endif %}
         </div>
     </div>
 
@@ -55,8 +60,14 @@
                         <th>Documento</th>
                         <th>Teléfono</th>
                         <th>Email</th>
-                        <th>Editar</th>
-                        <th>Eliminar</th>
+
+                        {% if perms.clientes.change_cliente %}
+                            <th>Editar</th>
+                        {% endif %}
+
+                        {% if perms.clientes.delete_cliente %}
+                            <th>Eliminar</th>
+                        {% endif %}
                     </tr>
                 </thead>
 
@@ -69,23 +80,27 @@
                             <td>{{ cliente.telefono }}</td>
                             <td>{{ cliente.email|default:"—" }}</td>
 
-                            <td>
-                                <a
-                                    href="{% url 'editar_cliente' cliente.pk %}"
-                                    class="boton editar">
-                                    Editar
-                                </a>
-                            </td>
+                            {% if perms.clientes.change_cliente %}
+                                <td>
+                                    <a
+                                        href="{% url 'editar_cliente' cliente.pk %}"
+                                        class="boton editar">
+                                        Editar
+                                    </a>
+                                </td>
+                            {% endif %}
 
-                            <td>
-                                <button
-                                    type="button"
-                                    class="boton eliminar"
-                                    data-url="{% url 'eliminar_cliente' cliente.pk %}"
-                                    onclick="abrirConfirmacion(this)">
-                                    Eliminar
-                                </button>
-                            </td>
+                            {% if perms.clientes.delete_cliente %}
+                                <td>
+                                    <button
+                                        type="button"
+                                        class="boton eliminar"
+                                        data-url="{% url 'eliminar_cliente' cliente.pk %}"
+                                        onclick="abrirConfirmacion(this)">
+                                        Eliminar
+                                    </button>
+                                </td>
+                            {% endif %}
                         </tr>
                     {% endfor %}
                 </tbody>
@@ -94,15 +109,11 @@
 
         <div class="paginacion">
             {% if pagina.has_previous %}
-                <a
-                    class="pagina"
-                    href="?q={{ busqueda|urlencode }}&page=1">
+                <a class="pagina" href="?q={{ busqueda|urlencode }}&page=1">
                     Primera
                 </a>
 
-                <a
-                    class="pagina"
-                    href="?q={{ busqueda|urlencode }}&page={{ pagina.previous_page_number }}">
+                <a class="pagina" href="?q={{ busqueda|urlencode }}&page={{ pagina.previous_page_number }}">
                     Anterior
                 </a>
             {% else %}
@@ -114,24 +125,18 @@
                 {% if numero == pagina.number %}
                     <span class="pagina activa">{{ numero }}</span>
                 {% else %}
-                    <a
-                        class="pagina"
-                        href="?q={{ busqueda|urlencode }}&page={{ numero }}">
+                    <a class="pagina" href="?q={{ busqueda|urlencode }}&page={{ numero }}">
                         {{ numero }}
                     </a>
                 {% endif %}
             {% endfor %}
 
             {% if pagina.has_next %}
-                <a
-                    class="pagina"
-                    href="?q={{ busqueda|urlencode }}&page={{ pagina.next_page_number }}">
+                <a class="pagina" href="?q={{ busqueda|urlencode }}&page={{ pagina.next_page_number }}">
                     Siguiente
                 </a>
 
-                <a
-                    class="pagina"
-                    href="?q={{ busqueda|urlencode }}&page={{ pagina.paginator.num_pages }}">
+                <a class="pagina" href="?q={{ busqueda|urlencode }}&page={{ pagina.paginator.num_pages }}">
                     Última
                 </a>
             {% else %}
@@ -157,9 +162,11 @@
             {% else %}
                 <p>Todavía no hay clientes registrados.</p>
 
-                <a href="{% url 'registrar_cliente' %}" class="boton nuevo">
-                    Registrar primer cliente
-                </a>
+                {% if perms.clientes.add_cliente %}
+                    <a href="{% url 'registrar_cliente' %}" class="boton nuevo">
+                        Registrar primer cliente
+                    </a>
+                {% endif %}
             {% endif %}
         </div>
 
@@ -167,66 +174,68 @@
 
 </main>
 
-<!-- Ventana personalizada para confirmar la eliminación -->
-<div id="modal-eliminar" class="modal">
-    <div class="modal-contenido">
+{% if perms.clientes.delete_cliente %}
+    <!-- Ventana personalizada para confirmar la eliminación -->
+    <div id="modal-eliminar" class="modal">
+        <div class="modal-contenido">
 
-        <div class="modal-icono">!</div>
+            <div class="modal-icono">!</div>
 
-        <h2>¿Eliminar cliente?</h2>
+            <h2>¿Eliminar cliente?</h2>
 
-        <p>
-            Esta acción eliminará el registro del cliente.
-            ¿Deseas continuar?
-        </p>
+            <p>
+                Esta acción eliminará el registro del cliente.
+                ¿Deseas continuar?
+            </p>
 
-        <form method="POST" id="form-confirmar-eliminacion">
-            {% csrf_token %}
+            <form method="POST" id="form-confirmar-eliminacion">
+                {% csrf_token %}
 
-            <div class="modal-acciones">
-                <button
-                    type="button"
-                    class="boton cancelar"
-                    onclick="cerrarConfirmacion()">
-                    Cancelar
-                </button>
+                <div class="modal-acciones">
+                    <button
+                        type="button"
+                        class="boton cancelar"
+                        onclick="cerrarConfirmacion()">
+                        Cancelar
+                    </button>
 
-                <button type="submit" class="boton eliminar">
-                    Eliminar
-                </button>
-            </div>
-        </form>
+                    <button type="submit" class="boton eliminar">
+                        Eliminar
+                    </button>
+                </div>
+            </form>
 
+        </div>
     </div>
-</div>
 
-<script>
-    const modalEliminar = document.getElementById('modal-eliminar');
-    const formularioEliminar = document.getElementById(
-        'form-confirmar-eliminacion'
-    );
+    <script>
+        const modalEliminar = document.getElementById('modal-eliminar');
+        const formularioEliminar = document.getElementById(
+            'form-confirmar-eliminacion'
+        );
 
-    function abrirConfirmacion(boton) {
-        formularioEliminar.action = boton.dataset.url;
-        modalEliminar.style.display = 'flex';
-    }
-
-    function cerrarConfirmacion() {
-        modalEliminar.style.display = 'none';
-        formularioEliminar.action = '';
-    }
-
-    modalEliminar.addEventListener('click', function(evento) {
-        if (evento.target === modalEliminar) {
-            cerrarConfirmacion();
+        function abrirConfirmacion(boton) {
+            formularioEliminar.action = boton.dataset.url;
+            modalEliminar.style.display = 'flex';
         }
-    });
 
-    document.addEventListener('keydown', function(evento) {
-        if (evento.key === 'Escape') {
-            cerrarConfirmacion();
+        function cerrarConfirmacion() {
+            modalEliminar.style.display = 'none';
+            formularioEliminar.action = '';
         }
-    });
-</script>
+
+        modalEliminar.addEventListener('click', function(evento) {
+            if (evento.target === modalEliminar) {
+                cerrarConfirmacion();
+            }
+        });
+
+        document.addEventListener('keydown', function(evento) {
+            if (evento.key === 'Escape') {
+                cerrarConfirmacion();
+            }
+        });
+    </script>
+{% endif %}
 
 {% endblock %}
