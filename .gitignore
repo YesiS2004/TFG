@@ -32,3 +32,6 @@ Thumbs.db
 # Archivos temporales
 *.tmp
 *.temp
+
+# Archivos SQL
+archivos_sql/

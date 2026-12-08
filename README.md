@@ -15,6 +15,7 @@ Diseñar y desarrollar un sistema de gestión de clientes, turnos y repuestos pa
 - **Frontend:** HTML, CSS y JavaScript
 - **Base de datos:** PostgreSQL
 - **IDE:** Visual Studio Code
+- **Gestor de bases de datos:** DBeaver
 
 ## Funcionalidades principales
 - Gestión de clientes.

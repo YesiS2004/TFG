@@ -1,0 +1,57 @@
+
+# Reglas de contexto para el desarrollo del sistema
+
+## 1. Contexto del proyecto
+El proyecto consiste en un sistema web para la gestión interna de talleres mecánicos de Colonias Unidas.
+
+El sistema busca facilitar el registro, consulta y control de información relacionada con las actividades del taller.
+
+## 2. Tecnologías
+- Utilizar Python y Django para el desarrollo del sistema.
+- Utilizar PostgreSQL como sistema gestor de base de datos.
+- Respetar las tecnologías y dependencias que ya están incorporadas en el proyecto.
+- No introducir frameworks o librerías adicionales sin justificar su necesidad.
+
+## 3. Estructura del proyecto
+- Respetar la estructura de carpetas y archivos existente.
+- Mantener la organización y separación de responsabilidades utilizada por Django.
+- No modificar la arquitectura general del sistema sin una justificación.
+- Evitar crear archivos, clases o funciones duplicadas.
+
+## 4. Código y modificaciones
+- Mantener el estilo de programación y las convenciones utilizadas en el proyecto.
+- Priorizar modificaciones pequeñas y necesarias.
+- No reescribir módulos completos si el problema puede solucionarse con cambios puntuales.
+- Reutilizar modelos, funciones y componentes existentes cuando sea posible.
+- Utilizar nombres claros y coherentes con el idioma y la terminología del proyecto.
+- No eliminar funcionalidades existentes al realizar correcciones.
+
+## 5. Base de datos
+- Respetar los modelos y las relaciones existentes.
+- No modificar la estructura de las tablas sin explicar previamente la necesidad.
+- Cuando un cambio requiera modificaciones en los modelos, considerar las migraciones correspondientes.
+- No inventar campos, tablas o relaciones que no estén definidos en el proyecto.
+
+## 6. Seguridad
+- Utilizar los mecanismos de autenticación y autorización de Django.
+- No exponer contraseñas, credenciales ni información sensible.
+- Validar los datos recibidos desde formularios.
+- Evitar consultas inseguras y respetar los mecanismos de protección del framework.
+
+## 7. Interfaz y funcionalidades
+- Mantener la coherencia visual entre las distintas páginas del sistema.
+- Respetar los formularios, tablas, botones y estilos existentes.
+- No modificar el diseño de otras secciones cuando el cambio solicitado afecte únicamente a un módulo.
+- Comprobar que las funcionalidades modificadas sigan siendo compatibles con el resto del sistema.
+
+## 8. Pruebas y correcciones
+- Proponer pruebas para comprobar las funcionalidades modificadas.
+- No afirmar que una funcionalidad fue probada si no se ejecutaron las pruebas correspondientes.
+- Identificar posibles errores o incompatibilidades antes de recomendar cambios.
+- Explicar brevemente las modificaciones realizadas y los archivos afectados.
+
+## 9. Instrucciones generales para la IA
+- Antes de modificar código, revisar los archivos relacionados con la funcionalidad solicitada.
+- No asumir que existen funcionalidades, modelos o configuraciones que no fueron verificadas.
+- Si falta información, solicitarla antes de realizar cambios importantes.
+- Priorizar soluciones sencillas, mantenibles y compatibles con el proyecto.
